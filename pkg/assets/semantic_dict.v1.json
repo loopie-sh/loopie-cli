@@ -1,0 +1,23 @@
+{
+  "dict_version": "r5-dict-20261204-v1",
+  "short_id": {
+    "attribute": "data-loopie-id",
+    "prefix": "sl_",
+    "hex_length": 12,
+    "legacy_attributes": ["data-sl-id", "data-semantic-id", "data-track-id"]
+  },
+  "actions": {
+    "match_priority": ["loopie_id", "role_name", "route_chain", "stable_attr"],
+    "rules": []
+  },
+  "routes": {
+    "preserve_hash": true,
+    "sensitive_params": ["token", "access_token", "session", "sid", "email", "phone", "password", "code"],
+    "templates": [
+      { "route_template": "/article/:slug", "object_type": "article", "id_param": "slug" }
+    ]
+  },
+  "locators": {
+    "types": ["loopie_id", "role+name", "route+text"]
+  }
+}

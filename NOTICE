@@ -1,0 +1,32 @@
+Loopie CLI
+Copyright 2026 Loopie Team
+
+This product includes software developed by the Loopie Team (https://loopie.sh).
+
+========================================================================
+Third-Party Software Notices and Attribution
+========================================================================
+
+1. Apache ECharts
+   https://echarts.apache.org/
+   Copyright 2017-2025 The Apache Software Foundation
+   Licensed under the Apache License, Version 2.0.
+   This product includes software developed at The Apache Software Foundation
+   (http://www.apache.org/).
+   Apache ECharts includes subcomponents from d3.js (BSD 3-Clause License).
+
+2. Cobra (github.com/spf13/cobra)
+   Copyright 2013-2024 The Cobra Authors
+   Licensed under the Apache License, Version 2.0.
+
+3. pflag (github.com/spf13/pflag)
+   Copyright 2012 Alex Ogier / The Go Authors
+   Licensed under the BSD 3-Clause License.
+
+4. tablewriter (github.com/olekukonko/tablewriter)
+   Copyright 2014-2023 Oleku Konko
+   Licensed under the MIT License.
+
+5. go-yaml v3 (gopkg.in/yaml.v3)
+   Copyright 2006-2011 Kirill Simonov / 2011-2019 Canonical Ltd
+   Licensed under the MIT and Apache License, Version 2.0.

@@ -1,0 +1,9 @@
+# >>> @loopie/ignore start >>>
+loopie.env*
+# <<< @loopie/ignore end <<<
+dist/
+npm-packages/
+.loopie.json
+.loopie/
+.test_artifacts/
+*.exe

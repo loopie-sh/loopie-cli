@@ -1,0 +1,38 @@
+{
+  "package": "loopie-skill",
+  "version": "1.3.0",
+  "skill": "loopie",
+  "cli": {
+    "min_version": "1.7.0",
+    "default_channel": "github",
+    "github_repo": "loopie-sh/loopie-cli",
+    "npm_package": "@loopie-sh/cli",
+    "platforms": [
+      "darwin-arm64",
+      "darwin-x64",
+      "windows-x64",
+      "windows-arm64",
+      "linux-x64",
+      "linux-arm64"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "game_rage_click_diagnosis",
+      "title": "Game level rage-click diagnosis",
+      "since": "1.3.0",
+      "action_id": "game_rage_click_diagnosis",
+      "docs": [
+        "references/cli.md",
+        "references/analytics-theory.md",
+        "SKILL.md"
+      ]
+    }
+  ],
+  "docs": {
+    "readme": "README.md",
+    "skill_en": "SKILL.md",
+    "cli_reference": "references/cli.md",
+    "analytics_theory": "references/analytics-theory.md"
+  }
+}

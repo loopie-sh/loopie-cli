@@ -1,0 +1,825 @@
+{
+  "actions": [
+    {
+      "id": "lifecycle_stage",
+      "title": "What Stage Is My Product In? What Metrics Should I Track?",
+      "suffix": "Data Fetching",
+      "category": "Basic Analytics",
+      "prompt": "What stage is my product in? What metrics should I track?",
+      "steps": [
+        "1. Run `loopie summary --range 7d --json` to extract 7-day `pv`, `uv`, `avg_duration_sec`, and `bounce_rate_pct`.",
+        "2. Run `loopie query --metrics unique_visitors --range 30d --grain day --json` to get daily active users (DAU) across the past 30 days, and `loopie query --metrics daily_retention --range 30d --grain day --json` to fetch Day 1, Day 7, Day 14, and Day 30 cohort retention.",
+        "3. Run `loopie query --metrics unique_visitors --range 30d --grain none --json` for 30-day UV. Compute stickiness as average DAU divided by full-window UV only when the identity and time scopes match.",
+        "4. Determine the product lifecycle phase:\n- If Day 1 retention < 20% or DAU/MAU < 0.10, classify as PMF Exploration & Activation; primary lever is Time-to-Value (TTV) and activation rate;\n- If Day 30 retention stabilizes at 15%~25% with a flattened curve, classify as Retention Stabilization; focus on feature adoption and second-week retention;\n- If retention is resilient and engagement is high, classify as Scale & Monetization; focus on LTV/CAC unit economics and K-factor virality.",
+        "5. Output lifecycle diagnosis, target metric benchmarks, and actionable optimization strategies.",
+        "6. Unified UV deduplicates anonymous IDs and signed-in user IDs through identity aliases. Use the full window or all-platform population for the relevant UV; daily and per-platform UV cannot be summed.",
+        "7. Check the returned window, applied filters, and value_state before comparing metrics. Label estimates and unknown status explicitly. Use backend-weighted values as returned."
+      ],
+      "commands": [
+        "loopie summary --range 7d --json",
+        "loopie query --metrics unique_visitors --range 30d --grain day --json",
+        "loopie query --metrics daily_retention --range 30d --grain day --json",
+        "loopie query --metrics unique_visitors --range 30d --grain none --json"
+      ],
+      "foundation": "- Lifecycle Stage Alignment: Product growth levers shift systematically across lifecycle stages:\n  - PMF & Activation: Prioritize short-term retention (Day 1 / Day 7) and core activation rate. Premature acquisition scaling accelerates churn.\n  - Retention Stabilization: Focus on retention curve flattening and Day 30 retention asymptote to validate sustained value delivery.\n  - Scale & Monetization: Shift focus to unit economics (LTV/CAC) and viral expansion (K-factor).",
+      "source": "- Hacking Growth, Sean Ellis & Morgan Brown -- Part I, Chapter 3: \"Determining Your Growth Levers\""
+    },
+    {
+      "id": "weekly_performance",
+      "title": "How Did the Product Perform This Week?",
+      "suffix": "Data Fetching",
+      "category": "Basic Analytics",
+      "prompt": "How did the product perform this week?",
+      "steps": [
+        "1. Run `loopie summary --range 7d --json` to extract 7-day `uv`, `pv`, `avg_duration_sec`, and `bounce_rate_pct` (and `loopie query --metrics sessions --range 7d --grain day --json` for session totals).",
+        "2. Run `loopie query --metrics pageviews --grain day --range 14d --json` to slice daily data and calculate week-over-week (WoW) Delta against the previous 7 days.",
+        "3. Read `.loopie/contexts/<app_id>.md` to identify core feature routes, then run `loopie pages --range 14d --json` to compare traffic and dwell time shifts for core modules.",
+        "4. Run `loopie query --metrics bounce_rate --grain day --range 14d --json` to check if macro bounce rate increased anomalously.",
+        "5. Output weekly performance scorecard: traffic changes, core feature momentum, anomaly warnings, and growth opportunities."
+      ],
+      "commands": [
+        "loopie summary --range 7d --json",
+        "loopie query --metrics sessions --range 7d --grain day --json",
+        "loopie query --metrics pageviews --grain day --range 14d --json",
+        "loopie pages --range 14d --json",
+        "loopie query --metrics bounce_rate --grain day --range 14d --json"
+      ],
+      "foundation": "- Ratio & Trend Monitoring: Periodic health evaluation requires combining ratio metrics with week-over-week trend analysis:\n  - Ratio Metrics: Quantify depth of engagement (e.g., active days per week or core actions per session) rather than raw vanity volume.\n  - Trend Metrics: Compare rolling observation windows (e.g., current 7 days vs. previous 7 days) to eliminate daily noise and detect early adoption anomalies.",
+      "source": "- Fighting Churn with Data, Carl S. Gold -- Part II, Chapter 7: \"Customer Cohorts and Customer Churn\""
+    },
+    {
+      "id": "post_release_analysis",
+      "title": "Post-Release Product Iteration Analysis",
+      "suffix": "Data Fetching",
+      "category": "Basic Analytics",
+      "prompt": "How effective was the latest product release?",
+      "steps": [
+        "1. Run `loopie query --metrics pageviews --range 14d --grain day --json` to extract daily PV/UV time series 7 days pre- and post-launch.",
+        "2. Run `loopie pages --range 14d --json` to compare adoption rates, dwell time, and visit depth across modified pages and new feature buttons.",
+        "3. Run `loopie query --metrics daily_retention --range 30d --grain day --json` to measure Day 1 and Day 7 retention Delta between pre- and post-release cohorts.",
+        "4. Run `loopie query --metrics bounce_rate --range 14d --grain day --json` to verify if post-release bounce rates deteriorated (> 10% increase indicates interface friction).",
+        "5. Output iteration outcome scorecard: key metrics comparison, net outcome evaluation (positive lift / neutral / negative regression), and next iteration roadmap."
+      ],
+      "commands": [
+        "loopie query --metrics pageviews --range 14d --grain day --json",
+        "loopie pages --range 14d --json",
+        "loopie query --metrics daily_retention --range 30d --grain day --json",
+        "loopie query --metrics bounce_rate --range 14d --grain day --json"
+      ],
+      "foundation": "- Outcome Verification over Output: Shipping a feature is merely an output; true progress is measured by measurable shifts in user behavior (outcomes).\n- Pre/Post Cohort Comparison: Evaluate the net impact of an iteration by comparing retention curves (Day 1/7/30) and friction metrics (bounce rate, time-to-first-action) between pre-release and post-release cohorts. If retention drops, the release added cognitive load or interface friction.",
+      "source": "- Escaping the Build Trap, Melissa Perri -- Part IV, Chapter 16: \"Setting Direction and Product Metrics\""
+    },
+    {
+      "id": "need_product",
+      "title": "Do Users Really Need My Product?",
+      "suffix": "Data Fetching",
+      "category": "Product Demand Validation",
+      "prompt": "Do users really need my product?",
+      "steps": [
+        "1. Run `loopie query --metrics daily_retention --range 30d --grain day --json` to fetch the 30-day daily retention decay sequence.",
+        "2. Inspect if the retention curve flattens between Day 14 and Day 30:\n- If Day 30 retention >= 15% with a near-zero slope, confirm positive PMF behavioral signals;\n- If the curve declines continuously toward zero and Day 30 retention < 5%, indicate weak value proposition.",
+        "3. Run `loopie query --metrics unique_visitors --range 30d --grain day --json` (for daily DAU) and `loopie summary --range 30d --json` (for 30-day `uv` MAU) to calculate the average DAU/MAU stickiness ratio against the 0.20~0.25 health threshold.",
+        "4. Output PMF evaluation report with specific positioning and workflow adjustment recommendations."
+      ],
+      "commands": [
+        "loopie query --metrics daily_retention --range 30d --grain day --json",
+        "loopie query --metrics unique_visitors --range 30d --grain day --json",
+        "loopie summary --range 30d --json"
+      ],
+      "foundation": "- Behavioral Retention Asymptote: Product-Market Fit (PMF) is proven when the cohort retention curve flattens into a horizontal asymptote between Day 14 and Day 30, rather than decaying continuously toward zero.\n- Usage Stickiness: A DAU/MAU ratio exceeding category benchmarks (typically > 0.20-0.25 for SaaS and productivity tools) confirms that the product has become an essential recurring habit.",
+      "source": "- Hacking Growth, Sean Ellis & Morgan Brown -- Part I, Chapter 2: \"Determining If Your Product Is Must-Have\""
+    },
+    {
+      "id": "loyal_users",
+      "title": "Do I Have a Core Group of Loyal Users? What Are Their Behaviors?",
+      "suffix": "Data Fetching",
+      "category": "Product Demand Validation",
+      "prompt": "Do I have a core group of loyal users? What are their behavioral patterns?",
+      "steps": [
+        "1. Run `loopie query --metrics daily_retention --range 30d --grain day --json` to confirm the retention tail stabilizes above the baseline.",
+        "2. Run `loopie sql --query \"SELECT user_id, count() AS event_count, uniqExact(toDate(created_at)) AS active_days FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 30 DAY GROUP BY user_id ORDER BY event_count DESC LIMIT 50\" --json` to segment the top 5% power users.",
+        "3. Run `loopie sql --query \"SELECT coalesce(nullIf(JSONExtractString(properties, 'feature'), ''), nullIf(path, ''), event_id) AS feature_name, count() AS usage_count FROM events WHERE user_id IN (SELECT user_id FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 30 DAY GROUP BY user_id ORDER BY count() DESC LIMIT 50) AND created_at >= now() - INTERVAL 30 DAY GROUP BY feature_name ORDER BY usage_count DESC LIMIT 10\" --json` to identify their favorite feature combinations.",
+        "4. Extract early habits formed during their first week (Day 0~7) to optimize onboarding for new signups."
+      ],
+      "commands": [
+        "loopie query --metrics daily_retention --range 30d --grain day --json",
+        "loopie sql --query \"SELECT user_id, count() AS event_count, uniqExact(toDate(created_at)) AS active_days FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 30 DAY GROUP BY user_id ORDER BY event_count DESC LIMIT 50\" --json",
+        "loopie sql --query \"SELECT coalesce(nullIf(JSONExtractString(properties, 'feature'), ''), nullIf(path, ''), event_id) AS feature_name, count() AS usage_count FROM events WHERE user_id IN (SELECT user_id FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 30 DAY GROUP BY user_id ORDER BY count() DESC LIMIT 50) AND created_at >= now() - INTERVAL 30 DAY GROUP BY feature_name ORDER BY usage_count DESC LIMIT 10\" --json"
+      ],
+      "foundation": "- Power User Behavioral Clustering: Identifying the top 5% most engaged users reveals the highest-value functional combinations and optimal user pathways.\n- Cohort Tail Stability: When the 30-day retention curve stabilizes above a baseline threshold (e.g., >= 15%), a resilient core audience exists. Isolating their early-session habits (Day 0-7) provides the blueprint for optimizing new user onboarding.",
+      "source": "- Hacking Growth, Sean Ellis & Morgan Brown -- Part I, Chapter 2: \"Determining If Your Product Is Must-Have\"\n- Fighting Churn with Data, Carl S. Gold -- Part I, Chapter 3: \"Cohort Analysis\""
+    },
+    {
+      "id": "north_star_metric",
+      "title": "Which Single Metric Should I Track Daily?",
+      "suffix": "Data Fetching",
+      "category": "Product Demand Validation",
+      "prompt": "Which single metric should I focus on daily?",
+      "steps": [
+        "1. Read `.loopie/contexts/<app_id>.md` to deduce the North Star Metric (e.g., core creations produced, key collaboration milestones) that represents core value delivery.",
+        "2. Run `loopie summary --range 7d --json` to establish current operational baseline volumes (`pv`, `uv`, `avg_duration_sec`, `bounce_rate_pct`).",
+        "3. Deconstruct the North Star Metric into 2-3 L1 driver metrics (e.g., active user count x actions per user).",
+        "4. Output North Star formula, daily alert thresholds, and operational review priorities."
+      ],
+      "commands": [
+        "loopie summary --range 7d --json"
+      ],
+      "foundation": "- Metric Hierarchy & Alignment: An effective analytics structure aligns daily operational tracking with strategic value delivery:\n  - North Star Metric: The single outcome metric that best captures the core value delivered to users (e.g., messages sent, files synced).\n  - L1 Driver Metrics: Immediate mathematical inputs that directly compound into the North Star (e.g., active teams x actions per user).",
+      "source": "- Hacking Growth, Sean Ellis & Morgan Brown -- Part I, Chapter 3: \"Determining Your Growth Levers\"\n- Escaping the Build Trap, Melissa Perri -- Part IV, Chapter 16: \"Setting Direction and Product Metrics\""
+    },
+    {
+      "id": "time_to_value",
+      "title": "How Long Does It Take New Users to Reach Value (TTV)?",
+      "suffix": "Data Fetching",
+      "category": "User Activation & Experience",
+      "prompt": "How long does it take new users from initial arrival to reaching core value (TTV)?",
+      "steps": [
+        "1. Read `.loopie/contexts/<app_id>.md` (and `.loopie/contexts/<app_id>.events.json`) to isolate the core value milestone `<core_event_id>`.",
+        "2. Run `loopie paths --range 7d --json` to track new user journey paths from initial landing to first value completion.",
+        "3. Run `loopie sql --query \"SELECT quantile(0.50)(ttv_seconds) AS p50_ttv, quantile(0.90)(ttv_seconds) AS p90_ttv, avg(ttv_seconds) AS avg_ttv FROM (SELECT coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, dateDiff('second', first_seen, core_seen) AS ttv_seconds FROM (SELECT user_id, anonymous_id, min(created_at) AS first_seen, minIf(created_at, event_id = '<core_event_id>') AS core_seen, countIf(event_id = '<core_event_id>') AS core_hits FROM events WHERE created_at >= now() - INTERVAL 7 DAY GROUP BY user_id, anonymous_id HAVING core_hits > 0 AND core_seen >= first_seen))\" --json` to calculate P50 and P90 Time-to-Value.",
+        "4. Benchmark against category standards, identify intermediate friction steps, and output streamlined onboarding recommendations.",
+        "5. The SQL actor key is a per-row fallback for this analysis. A visitor can appear separately before and after signing in. For unified UV use the backend unique_visitors metric, which deduplicates through identity aliases."
+      ],
+      "commands": [
+        "loopie paths --range 7d --json",
+        "loopie sql --query \"SELECT quantile(0.50)(ttv_seconds) AS p50_ttv, quantile(0.90)(ttv_seconds) AS p90_ttv, avg(ttv_seconds) AS avg_ttv FROM (SELECT coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, dateDiff('second', first_seen, core_seen) AS ttv_seconds FROM (SELECT user_id, anonymous_id, min(created_at) AS first_seen, minIf(created_at, event_id = '<core_event_id>') AS core_seen, countIf(event_id = '<core_event_id>') AS core_hits FROM events WHERE created_at >= now() - INTERVAL 7 DAY GROUP BY user_id, anonymous_id HAVING core_hits > 0 AND core_seen >= first_seen))\" --json"
+      ],
+      "foundation": "- Time-to-Value (TTV) Distribution: TTV measures elapsed time from initial landing or signup to experiencing core product value. Shorter TTV directly drives higher initial activation and reduces early drop-off.\n- Friction Elimination: Analyzing the cumulative distribution (P50/P90) of time-to-first-value identifies friction points (excessive setup, redundant form fields) that can be removed, delayed, or automated.",
+      "source": "- Product-Led Growth, Wes Bush -- Part II, Chapter 12: \"Streamline the Onboarding Experience\""
+    },
+    {
+      "id": "onboarding_bottleneck",
+      "title": "Where Do New Users Drop Off in the Onboarding Funnel?",
+      "suffix": "Data Fetching",
+      "category": "User Activation & Experience",
+      "prompt": "Where do new users get stuck during onboarding?",
+      "steps": [
+        "1. Run `loopie query --metrics conversion_funnel --range 7d --json` to build the step conversion funnel from landing to registration and core feature usage.",
+        "2. Calculate step drop-off rates (Drop-off Rate = 1 - Next Step Users / Current Step Users) to pinpoint the highest-friction bottleneck.",
+        "3. Run `loopie heatmap --template <bottleneck_page_id> --json` on the drop-off step to inspect click distribution and dead zones.",
+        "4. Output bottleneck diagnosis and concrete UX recommendations to eliminate user friction."
+      ],
+      "commands": [
+        "loopie query --metrics conversion_funnel --range 7d --json",
+        "loopie heatmap --template <bottleneck_page_id> --json"
+      ],
+      "foundation": "- Bowling Alley Framework & Funnel Friction: Users require clear boundaries and minimal friction to reach their desired outcome:\n  - Straight Line Path: The shortest, most direct route to value realization.\n  - Product Bumpers: Contextual cues, empty state helpers, and progress trackers that prevent drop-offs at high-friction funnel steps.",
+      "source": "- Product-Led Growth, Wes Bush -- Part III, Chapter 13: \"The Bowling Alley Framework\""
+    },
+    {
+      "id": "power_users",
+      "title": "Which User Behaviors Signal Long-Term Retention (Aha Moment)?",
+      "suffix": "Data Fetching",
+      "category": "User Activation & Experience",
+      "prompt": "Which early user actions correlate with long-term retention?",
+      "steps": [
+        "1. Read `.loopie/contexts/<app_id>.events.json` to identify the target `<core_event_id>`, then run `loopie sql --query \"SELECT actor_id, countIf(event_id = '<core_event_id>' AND created_at <= first_seen + INTERVAL 7 DAY) AS d7_core_count, if(dateDiff('day', first_seen, last_seen) >= 30, 1, 0) AS retained_d30 FROM (SELECT coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, event_id, created_at, min(created_at) OVER (PARTITION BY coalesce(nullIf(user_id, ''), anonymous_id)) AS first_seen, max(created_at) OVER (PARTITION BY coalesce(nullIf(user_id, ''), anonymous_id)) AS last_seen FROM events WHERE created_at >= now() - INTERVAL 60 DAY) GROUP BY actor_id, first_seen, last_seen\" --json` to extract first-week actions and Day 30 retention states.",
+        "2. Calculate retention lift curves across action frequency buckets (e.g., 1 vs. 2 vs. 3 completions within Day 0-7).",
+        "3. Isolate the threshold that produces the steepest retention lift (Aha Moment milestone).",
+        "4. Recommend embedding this milestone prominently in the onboarding checklist and product cues.",
+        "5. The SQL actor key is a per-row fallback for this analysis. A visitor can appear separately before and after signing in. For unified UV use the backend unique_visitors metric, which deduplicates through identity aliases."
+      ],
+      "commands": [
+        "loopie sql --query \"SELECT actor_id, countIf(event_id = '<core_event_id>' AND created_at <= first_seen + INTERVAL 7 DAY) AS d7_core_count, if(dateDiff('day', first_seen, last_seen) >= 30, 1, 0) AS retained_d30 FROM (SELECT coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, event_id, created_at, min(created_at) OVER (PARTITION BY coalesce(nullIf(user_id, ''), anonymous_id)) AS first_seen, max(created_at) OVER (PARTITION BY coalesce(nullIf(user_id, ''), anonymous_id)) AS last_seen FROM events WHERE created_at >= now() - INTERVAL 60 DAY) GROUP BY actor_id, first_seen, last_seen\" --json"
+      ],
+      "foundation": "- Aha Moment Threshold: An Aha Moment is the specific early action (or frequency threshold within Day 0-7) that exhibits the strongest statistical correlation with Day 30 retention.\n- Cohort Cross-Analysis: Comparing action frequency distributions between retained and churned cohorts identifies the critical threshold that should become the primary target of the onboarding flow.",
+      "source": "- Hacking Growth, Sean Ellis & Morgan Brown -- Part I, Chapter 3: \"Determining Your Growth Levers\""
+    },
+    {
+      "id": "user_acquisition_channels",
+      "title": "Where Do New Users Come From and What Are Their Traits?",
+      "suffix": "Data Fetching",
+      "category": "User Activation & Experience",
+      "prompt": "Where do my new users come from, and what are their characteristics?",
+      "steps": [
+        "1. Run `loopie query --metrics unique_visitors --group-by referrer --range 7d --json` to aggregate visitor volumes by referrer channel.",
+        "2. Run `loopie sql --query \"SELECT referrer, uniqExact(actor_id) AS total_users, uniqExactIf(actor_id, day_diff = 1) / uniqExact(actor_id) AS d1_retention, uniqExactIf(actor_id, day_diff = 7) / uniqExact(actor_id) AS d7_retention FROM (SELECT actor_id, any(referrer) OVER (PARTITION BY actor_id ORDER BY created_at ASC) AS referrer, dateDiff('day', min_time, created_at) AS day_diff FROM (SELECT coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, coalesce(nullIf(JSONExtractString(properties, 'referrer'), ''), 'direct') AS referrer, min(created_at) OVER (PARTITION BY coalesce(nullIf(user_id, ''), anonymous_id)) AS min_time, created_at FROM events WHERE created_at >= now() - INTERVAL 30 DAY)) GROUP BY referrer HAVING total_users >= 10 ORDER BY total_users DESC\" --json` to compute Day 1/7 retention by referrer.",
+        "3. Compare engagement depth and core action penetration across acquisition sources.",
+        "4. Output channel quality rankings and high-ROI channel recommendations.",
+        "5. The SQL actor key is a per-row fallback for this analysis. A visitor can appear separately before and after signing in. For unified UV use the backend unique_visitors metric, which deduplicates through identity aliases."
+      ],
+      "commands": [
+        "loopie query --metrics unique_visitors --group-by referrer --range 7d --json",
+        "loopie sql --query \"SELECT referrer, uniqExact(actor_id) AS total_users, uniqExactIf(actor_id, day_diff = 1) / uniqExact(actor_id) AS d1_retention, uniqExactIf(actor_id, day_diff = 7) / uniqExact(actor_id) AS d7_retention FROM (SELECT actor_id, any(referrer) OVER (PARTITION BY actor_id ORDER BY created_at ASC) AS referrer, dateDiff('day', min_time, created_at) AS day_diff FROM (SELECT coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, coalesce(nullIf(JSONExtractString(properties, 'referrer'), ''), 'direct') AS referrer, min(created_at) OVER (PARTITION BY coalesce(nullIf(user_id, ''), anonymous_id)) AS min_time, created_at FROM events WHERE created_at >= now() - INTERVAL 30 DAY)) GROUP BY referrer HAVING total_users >= 10 ORDER BY total_users DESC\" --json"
+      ],
+      "foundation": "- Channel Intent & Quality Alignment: Acquisition volume does not equal user quality. Channel effectiveness must be evaluated through the lens of user intent, Day 1/7 retention, and feature adoption depth rather than raw signup volume.\n- Value Gap Detection: High acquisition volume accompanied by immediate Day 1 drop-off indicates an expectation mismatch between external marketing promises and actual product delivery.",
+      "source": "- Product-Led Growth, Wes Bush -- Part I, Chapters 2-6: \"The MOAT Framework\""
+    },
+    {
+      "id": "traffic_quality_check",
+      "title": "Are Low-Quality Channels Driving Fake Traffic? How Do Channels Compare?",
+      "suffix": "Data Fetching",
+      "category": "User Activation & Experience",
+      "prompt": "Are any channels sending fake traffic? How do user behaviors differ across acquisition sources?",
+      "steps": [
+        "1. Run `loopie query --metrics bounce_rate --group-by referrer --range 7d --json` to inspect bounce rates across traffic sources.",
+        "2. Run `loopie sql --query \"SELECT referrer, uniqExact(actor_id) AS users, avg(duration) AS avg_duration, countIf(click_count = 0) / count() AS zero_click_ratio FROM (SELECT coalesce(nullIf(JSONExtractString(properties, 'referrer'), ''), 'direct') AS referrer, session_id, coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, dateDiff('second', min(created_at), max(created_at)) AS duration, countIf(event_type = 'click') AS click_count FROM events WHERE created_at >= now() - INTERVAL 7 DAY GROUP BY referrer, session_id, actor_id) GROUP BY referrer ORDER BY users DESC\" --json` to extract zero-click ratios and average dwell time per referrer.",
+        "3. Flag suspicious channels where bounce rate > 85%, zero-click ratio > 90%, and average dwell time < 3 seconds as low-intent or bot traffic.",
+        "4. Output anomaly traffic report and ad spend filtering guidelines.",
+        "5. The SQL actor key is a per-row fallback for this analysis. A visitor can appear separately before and after signing in. For unified UV use the backend unique_visitors metric, which deduplicates through identity aliases."
+      ],
+      "commands": [
+        "loopie query --metrics bounce_rate --group-by referrer --range 7d --json",
+        "loopie sql --query \"SELECT referrer, uniqExact(actor_id) AS users, avg(duration) AS avg_duration, countIf(click_count = 0) / count() AS zero_click_ratio FROM (SELECT coalesce(nullIf(JSONExtractString(properties, 'referrer'), ''), 'direct') AS referrer, session_id, coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, dateDiff('second', min(created_at), max(created_at)) AS duration, countIf(event_type = 'click') AS click_count FROM events WHERE created_at >= now() - INTERVAL 7 DAY GROUP BY referrer, session_id, actor_id) GROUP BY referrer ORDER BY users DESC\" --json"
+      ],
+      "foundation": "- Behavioral Depth Vectors & Anomaly Detection: Genuine users exhibit continuous interactive behavior (scrolling, clicking, navigation). Bot traffic and low-intent referrals display zero behavioral depth, uniform dwell time, and high bounce rates.\n- Channel Quality Filtering: Cross-referencing referrer sources with bounce rates and engagement depth protects acquisition budgets from fraudulent or misleading traffic.",
+      "source": "- Product-Led Growth, Wes Bush -- Part I, Chapters 2-6: \"The MOAT Framework\"\n- Fighting Churn with Data, Carl S. Gold -- Part II, Chapter 7: \"Customer Cohorts and Customer Churn\""
+    },
+    {
+      "id": "ab_test_comparison",
+      "title": "A/B Test Experiment Results Comparison",
+      "suffix": "Data Fetching",
+      "category": "A/B Testing",
+      "prompt": "How did the A/B test perform?",
+      "steps": [
+        "1. Run `loopie sql --query \"SELECT variant, uniqExact(actor_id) AS total_users, countIf(has_conversion > 0) AS conversions, countIf(has_conversion > 0) / uniqExact(actor_id) AS cvr, avg(session_dur) AS avg_duration FROM (SELECT JSONExtractString(properties, 'variant') AS variant, coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, session_id, dateDiff('second', min(created_at), max(created_at)) AS session_dur, countIf(event_id = '<conversion_event_id>' OR event_type = 'revenue') AS has_conversion FROM events WHERE JSONExtractString(properties, 'experiment_id') != '' AND JSONExtractString(properties, 'variant') != '' AND created_at >= now() - INTERVAL 14 DAY GROUP BY variant, actor_id, session_id) GROUP BY variant\" --json` to extract conversion rates and session duration across variants.",
+        "2. Compute relative metric lift: Lift = (Treatment - Control) / Control.",
+        "3. Compute two-sample two-tailed Z-test statistic and p-value to confirm 95% confidence level (p < 0.05).",
+        "4. Perform trade-off analysis against secondary guardrails and provide a clear rollout or rollback recommendation.",
+        "5. The SQL actor key is a per-row fallback for this analysis. A visitor can appear separately before and after signing in. For unified UV use the backend unique_visitors metric, which deduplicates through identity aliases."
+      ],
+      "commands": [
+        "loopie sql --query \"SELECT variant, uniqExact(actor_id) AS total_users, countIf(has_conversion > 0) AS conversions, countIf(has_conversion > 0) / uniqExact(actor_id) AS cvr, avg(session_dur) AS avg_duration FROM (SELECT JSONExtractString(properties, 'variant') AS variant, coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, session_id, dateDiff('second', min(created_at), max(created_at)) AS session_dur, countIf(event_id = '<conversion_event_id>' OR event_type = 'revenue') AS has_conversion FROM events WHERE JSONExtractString(properties, 'experiment_id') != '' AND JSONExtractString(properties, 'variant') != '' AND created_at >= now() - INTERVAL 14 DAY GROUP BY variant, actor_id, session_id) GROUP BY variant\" --json"
+      ],
+      "foundation": "- Hypothesis Testing & Statistical Significance: In randomized controlled trials, observed metric differences must achieve statistical significance (typically p < 0.05 / 95% confidence level) to reject the null hypothesis and rule out random variance.\n- Trade-off Analysis: Primary metric gains must be evaluated alongside secondary metrics to ensure gains in one area (e.g., CTR) do not degrade user experience elsewhere.",
+      "source": "- Trustworthy Online Controlled Experiments, Ron Kohavi, Diane Tang, Ya Xu -- Part I, Chapter 2: \"Running and Analyzing Experiments\""
+    },
+    {
+      "id": "ab_test_trustworthiness",
+      "title": "Are My A/B Test Results Trustworthy and Statistically Valid?",
+      "suffix": "Data Fetching",
+      "category": "A/B Testing",
+      "prompt": "Are my A/B test results reliable and methodologically sound?",
+      "steps": [
+        "1. Run `loopie sql --query \"SELECT JSONExtractString(properties, 'variant') AS variant, uniqExact(coalesce(nullIf(user_id, ''), anonymous_id)) AS observed_users FROM events WHERE JSONExtractString(properties, 'experiment_id') != '' AND JSONExtractString(properties, 'variant') != '' AND created_at >= now() - INTERVAL 14 DAY GROUP BY variant\" --json` to extract allocated sample sizes.",
+        "2. Run Chi-Square goodness-of-fit test for Sample Ratio Mismatch (SRM): $\\chi^2 = \\sum \\frac{(O_i - E_i)^2}{E_i}$. If p < 0.001, emit an invalid experiment alert and halt analysis.",
+        "3. Verify test runtime >= 7 days to eliminate day-of-week seasonality, and confirm sample size achieves >= 80% statistical power for the Minimum Detectable Effect (MDE).",
+        "4. Calculate 95% confidence intervals and p-values for primary metrics.",
+        "5. Output experiment trust scorecard (SRM status, power adequacy, statistical significance).",
+        "6. The SQL actor key is a per-row fallback for this analysis. A visitor can appear separately before and after signing in. For unified UV use the backend unique_visitors metric, which deduplicates through identity aliases."
+      ],
+      "commands": [
+        "loopie sql --query \"SELECT JSONExtractString(properties, 'variant') AS variant, uniqExact(coalesce(nullIf(user_id, ''), anonymous_id)) AS observed_users FROM events WHERE JSONExtractString(properties, 'experiment_id') != '' AND JSONExtractString(properties, 'variant') != '' AND created_at >= now() - INTERVAL 14 DAY GROUP BY variant\" --json"
+      ],
+      "foundation": "- Sample Ratio Mismatch (SRM): An imbalance between observed and expected sample ratios (detected via Chi-Square test, p < 0.001) invalidates experiment results. SRM is typically caused by bot filters, redirection delays, or data pipeline drops.\n- Statistical Power & Business Cycles: Valid experiments require adequate sample size to detect the Minimum Detectable Effect (MDE) with >= 80% power, while running across full business cycles (minimum 7 days) to account for day-of-week seasonality.",
+      "source": "- Trustworthy Online Controlled Experiments, Ron Kohavi, Diane Tang, Ya Xu -- Part V, Chapter 21: \"Sample Ratio Mismatch and Other Trust-Related Guardrail Metrics\""
+    },
+    {
+      "id": "product_health_oec",
+      "title": "Is There an Overall Score to Track if the Product Is Improving?",
+      "suffix": "Data Fetching",
+      "category": "A/B Testing",
+      "prompt": "Is there a single composite score to track whether product iterations are improving overall health?",
+      "steps": [
+        "1. Run `loopie summary --range 30d --json` and `loopie query --metrics pageviews,unique_visitors,daily_retention --range 30d --grain day --json` to retrieve 4-week activity, retention, and conversion metrics.",
+        "2. Formulate a 0-100 Overall Evaluation Criterion (OEC) model by weighting normalized key metrics (e.g., OEC = 0.4 * Retention + 0.3 * Conversion + 0.3 * Stickiness).",
+        "3. Run `loopie query --metrics bounce_rate,average_session_duration_seconds --range 30d --grain day --json` to verify organizational guardrails (bounce rate regression, session engagement).",
+        "4. Output 4-week OEC health score trendline, score change breakdown, and guardrail health status."
+      ],
+      "commands": [
+        "loopie summary --range 30d --json",
+        "loopie query --metrics pageviews,unique_visitors,daily_retention --range 30d --grain day --json",
+        "loopie query --metrics bounce_rate,average_session_duration_seconds --range 30d --grain day --json"
+      ],
+      "foundation": "- Overall Evaluation Criterion (OEC): A composite, weighted metric that aligns short-term experiment measurements with long-term strategic objectives, preventing teams from over-optimizing isolated vanity metrics.\n- Guardrail Metrics: Organizational health metrics (bounce rate spikes, engagement degradation, churn spikes) that must remain uncompromised during localized optimization.",
+      "source": "- Trustworthy Online Controlled Experiments, Ron Kohavi, Diane Tang, Ya Xu -- Part II, Chapter 6: \"Organizational Metrics\" & Chapter 7: \"The Overall Evaluation Criterion\""
+    },
+    {
+      "id": "aa_test_validation",
+      "title": "How to Run an A/A Test to Validate the Experiment System?",
+      "suffix": "Data Fetching",
+      "category": "A/B Testing",
+      "prompt": "How to run an A/A test to verify experiment platform integrity?",
+      "steps": [
+        "1. Explain the A/A testing rationale to the user and prompt for the validation mode:\n- Mode A (Retrospective Validation on Completed Experiment): Apply hash-based pseudo-random splitting to the control cohort;\n- Mode B (Real-time Ongoing A/A Experiment): Query live A/A telemetry.",
+        "2. Run two-sample significance tests (t-test or chi-square test). If metric divergence p-value < 0.05 (rejecting null hypothesis of equality), flag systematic bias in the randomization engine or tracking instrumentation.",
+        "3. If no divergence is detected (p >= 0.05 and no Sample Ratio Mismatch / SRM), certify experiment infrastructure as sound for A/B testing.",
+        "4. The SQL actor key is a per-row fallback for this analysis. A visitor can appear separately before and after signing in. For unified UV use the backend unique_visitors metric, which deduplicates through identity aliases."
+      ],
+      "commands": [
+        "loopie sql --query \"SELECT if(cityHash64(actor_id) % 2 = 0, 'control_a', 'control_b') AS aa_group, uniqExact(actor_id) AS total_users, countIf(has_click > 0) / uniqExact(actor_id) AS ctr, avg(session_dur) AS avg_duration FROM (SELECT coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, session_id, dateDiff('second', min(created_at), max(created_at)) AS session_dur, countIf(event_type = 'click') AS has_click FROM events WHERE JSONExtractString(properties, 'experiment_id') = '<exp_id>' AND JSONExtractString(properties, 'variant') = 'control' AND created_at >= now() - INTERVAL 14 DAY GROUP BY actor_id, session_id) GROUP BY aa_group\" --json",
+        "loopie sql --query \"SELECT variant, uniqExact(actor_id) AS total_users, countIf(has_click > 0) / uniqExact(actor_id) AS ctr, avg(session_dur) AS avg_duration FROM (SELECT JSONExtractString(properties, 'variant') AS variant, coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, session_id, dateDiff('second', min(created_at), max(created_at)) AS session_dur, countIf(event_type = 'click') AS has_click FROM events WHERE JSONExtractString(properties, 'experiment_id') = '<aa_exp_id>' AND JSONExtractString(properties, 'variant') != '' AND created_at >= now() - INTERVAL 7 DAY GROUP BY variant, actor_id, session_id) GROUP BY variant\" --json"
+      ],
+      "foundation": "- A/A Testing & System Calibration: Exposing two groups to identical experiences (via live split or post-hoc control group sub-sampling) validates that the experimentation pipeline is unbiased. If an A/A test yields statistically significant differences (p < 0.05), the split engine, tracking instrumentation, or metric computation has fundamental flaws that must be resolved prior to running A/B tests.",
+      "source": "- Trustworthy Online Controlled Experiments, Ron Kohavi, Diane Tang, Ya Xu -- Part I, Chapter 3: \"Twyman's Law and Experimentation Trustworthiness\" & Part V, Chapter 19: \"A/A Tests\""
+    },
+    {
+      "id": "inactive_user_prevention",
+      "title": "Which Users Are Becoming Inactive and How to Catch Them Before Churn?",
+      "suffix": "Data Fetching",
+      "category": "User Retention & Churn",
+      "prompt": "Which users are declining in activity, and how can we re-engage them before they churn?",
+      "steps": [
+        "1. Run `loopie sql --query \"SELECT user_id, recent_7d_events, prior_28d_weekly_avg, recent_7d_events / nullIf(prior_28d_weekly_avg, 0) AS activity_decay_ratio FROM (SELECT user_id, countIf(created_at >= now() - INTERVAL 7 DAY) AS recent_7d_events, countIf(created_at >= now() - INTERVAL 35 DAY AND created_at < now() - INTERVAL 7 DAY) / 4.0 AS prior_28d_weekly_avg FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 35 DAY GROUP BY user_id) WHERE prior_28d_weekly_avg >= 5 AND activity_decay_ratio < 0.5 ORDER BY activity_decay_ratio ASC LIMIT 50\" --json` to identify users with > 50% usage decay.",
+        "2. Run `loopie sql --query \"SELECT coalesce(nullIf(JSONExtractString(properties, 'feature'), ''), nullIf(path, ''), event_id) AS feature_name, count() AS prior_usage_count FROM events WHERE user_id IN (SELECT user_id FROM (SELECT user_id, countIf(created_at >= now() - INTERVAL 7 DAY) AS r7, countIf(created_at >= now() - INTERVAL 35 DAY AND created_at < now() - INTERVAL 7 DAY) / 4.0 AS p28 FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 35 DAY GROUP BY user_id) WHERE p28 >= 5 AND r7 / nullIf(p28, 0) < 0.5) AND created_at >= now() - INTERVAL 35 DAY AND created_at < now() - INTERVAL 7 DAY GROUP BY feature_name ORDER BY prior_usage_count DESC LIMIT 5\" --json` to trace the top features previously used by cooling users.",
+        "3. Output at-risk customer list, feature drop-off root causes, and targeted win-back email/in-app nudges."
+      ],
+      "commands": [
+        "loopie sql --query \"SELECT user_id, recent_7d_events, prior_28d_weekly_avg, recent_7d_events / nullIf(prior_28d_weekly_avg, 0) AS activity_decay_ratio FROM (SELECT user_id, countIf(created_at >= now() - INTERVAL 7 DAY) AS recent_7d_events, countIf(created_at >= now() - INTERVAL 35 DAY AND created_at < now() - INTERVAL 7 DAY) / 4.0 AS prior_28d_weekly_avg FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 35 DAY GROUP BY user_id) WHERE prior_28d_weekly_avg >= 5 AND activity_decay_ratio < 0.5 ORDER BY activity_decay_ratio ASC LIMIT 50\" --json",
+        "loopie sql --query \"SELECT coalesce(nullIf(JSONExtractString(properties, 'feature'), ''), nullIf(path, ''), event_id) AS feature_name, count() AS prior_usage_count FROM events WHERE user_id IN (SELECT user_id FROM (SELECT user_id, countIf(created_at >= now() - INTERVAL 7 DAY) AS r7, countIf(created_at >= now() - INTERVAL 35 DAY AND created_at < now() - INTERVAL 7 DAY) / 4.0 AS p28 FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 35 DAY GROUP BY user_id) WHERE p28 >= 5 AND r7 / nullIf(p28, 0) < 0.5) AND created_at >= now() - INTERVAL 35 DAY AND created_at < now() - INTERVAL 7 DAY GROUP BY feature_name ORDER BY prior_usage_count DESC LIMIT 5\" --json"
+      ],
+      "foundation": "- Activity Decay Ratio: Churn is a gradual process rather than an abrupt event. Defining a decay ratio (Recent 7-Day Usage / Prior 28-Day Weekly Average) identifies accounts experiencing severe behavioral decline (< 0.5) before they completely stop logging in.\n- Drop-off Sequence: Feature disengagement typically precedes account cancellation by 7-14 days. Identifying the first abandoned features reveals root causes and enables targeted re-engagement.",
+      "source": "- Fighting Churn with Data, Carl S. Gold -- Part II, Chapter 7: \"Customer Cohorts and Customer Churn\""
+    },
+    {
+      "id": "churn_early_warning",
+      "title": "What Leading Indicators Predict User Churn?",
+      "suffix": "Data Fetching",
+      "category": "User Retention & Churn",
+      "prompt": "What metrics or behavioral signals serve as leading indicators of churn?",
+      "steps": [
+        "1. Run `loopie sql --query \"SELECT user_id, dateDiff('day', max(created_at), now()) AS days_since_last_active, countIf(created_at >= now() - INTERVAL 14 DAY) AS recent_activity, uniqExact(toDate(created_at)) AS active_days FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 60 DAY GROUP BY user_id ORDER BY days_since_last_active DESC LIMIT 100\" --json` to extract leading disengagement vectors.",
+        "2. Build a churn predictive scoring model to isolate the most sensitive leading indicators (e.g., sharp drops in core action frequency).",
+        "3. Output early-warning trigger thresholds and automated intervention playbooks."
+      ],
+      "commands": [
+        "loopie sql --query \"SELECT user_id, dateDiff('day', max(created_at), now()) AS days_since_last_active, countIf(created_at >= now() - INTERVAL 14 DAY) AS recent_activity, uniqExact(toDate(created_at)) AS active_days FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 60 DAY GROUP BY user_id ORDER BY days_since_last_active DESC LIMIT 100\" --json"
+      ],
+      "foundation": "- Leading Behavioral Predictors: Lagging churn events are preceded by leading telemetry signals: declining usage frequency, extended gaps between sessions, and abandonment of key workflow actions.\n- Risk Tiering: Ranking users by behavioral risk scores allows teams to concentrate proactive intervention on the top 10-20% highest-risk accounts where outreach yields the highest return.",
+      "source": "- Fighting Churn with Data, Carl S. Gold -- Part III, Chapter 8: \"Forecasting Churn\" & Chapter 9: \"Measuring and Improving Churn Prediction\""
+    },
+    {
+      "id": "high_paying_churn_risk",
+      "title": "Are High-Paying Users Satisfied or at Risk of Canceling?",
+      "suffix": "Data Fetching",
+      "category": "User Retention & Churn",
+      "prompt": "Are high-paying customers truly satisfied or paying for unused subscriptions and at risk of canceling?",
+      "steps": [
+        "1. Run `loopie sql --query \"SELECT user_id, sumIf(JSONExtractFloat(properties, 'amount'), event_type = 'revenue') - sumIf(JSONExtractFloat(properties, 'amount'), event_type = 'refund') AS net_revenue, countIf(event_type NOT IN ('revenue', 'refund')) AS usage_count, (sumIf(JSONExtractFloat(properties, 'amount'), event_type = 'revenue') - sumIf(JSONExtractFloat(properties, 'amount'), event_type = 'refund')) / nullIf(countIf(event_type NOT IN ('revenue', 'refund')), 0) AS unit_cost FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 30 DAY GROUP BY user_id HAVING net_revenue > 0 ORDER BY unit_cost DESC LIMIT 50\" --json` to extract net revenue and 30-day usage counts per account.",
+        "2. Calculate recurring unit cost (Unit Cost = Net Revenue / Usage Count) and rank accounts in descending order.",
+        "3. Isolate the top 20% highest unit cost tier (high spend with < 5 monthly interactions) as prime churn risks.",
+        "4. Output at-risk account roster and custom onboarding/outreach intervention plans."
+      ],
+      "commands": [
+        "loopie sql --query \"SELECT user_id, sumIf(JSONExtractFloat(properties, 'amount'), event_type = 'revenue') - sumIf(JSONExtractFloat(properties, 'amount'), event_type = 'refund') AS net_revenue, countIf(event_type NOT IN ('revenue', 'refund')) AS usage_count, (sumIf(JSONExtractFloat(properties, 'amount'), event_type = 'revenue') - sumIf(JSONExtractFloat(properties, 'amount'), event_type = 'refund')) / nullIf(countIf(event_type NOT IN ('revenue', 'refund')), 0) AS unit_cost FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 30 DAY GROUP BY user_id HAVING net_revenue > 0 ORDER BY unit_cost DESC LIMIT 50\" --json"
+      ],
+      "foundation": "- Recurring Unit Cost Risk: Evaluating gross revenue in isolation masks churn vulnerability. The ratio of recurring spend to actual usage volume (Revenue / Usage Count) measures unit cost. High unit cost correlates with elevated cancellation risk, as customers eventually recognize poor value for money.",
+      "source": "- Fighting Churn with Data, Carl S. Gold -- Part II, Chapter 7: \"Customer Cohorts and Customer Churn\""
+    },
+    {
+      "id": "golden_feature_mix",
+      "title": "Which Feature Usage Mix Indicates Healthy Engagement?",
+      "suffix": "Data Fetching",
+      "category": "User Retention & Churn",
+      "prompt": "With multiple features available, which feature usage distribution reflects healthy retention?",
+      "steps": [
+        "1. Run `loopie pages --range 7d --json` to compute pageviews and dwell time share across all features (Percentage of Total).",
+        "2. Run `loopie sql --query \"SELECT retained_d30, feature_name, cnt / sum(cnt) OVER (PARTITION BY retained_d30) AS feature_share FROM (SELECT retained_d30, feature_name, count() AS cnt FROM (SELECT if(dateDiff('day', min(created_at) OVER (PARTITION BY actor_id), max(created_at) OVER (PARTITION BY actor_id)) >= 30, 1, 0) AS retained_d30, coalesce(nullIf(JSONExtractString(properties, 'feature'), ''), nullIf(path, ''), event_id) AS feature_name FROM (SELECT coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, properties, path, event_id, created_at FROM events WHERE created_at >= now() - INTERVAL 60 DAY)) GROUP BY retained_d30, feature_name) ORDER BY retained_d30 DESC, feature_share DESC\" --json` to compare feature allocation between retained and churned cohorts.",
+        "3. Identify the \"Golden Feature Mix\" that shows the strongest statistical association with sustained retention.",
+        "4. Output feature health matrix and onboarding navigation recommendations.",
+        "5. The SQL actor key is a per-row fallback for this analysis. A visitor can appear separately before and after signing in. For unified UV use the backend unique_visitors metric, which deduplicates through identity aliases."
+      ],
+      "commands": [
+        "loopie pages --range 7d --json",
+        "loopie sql --query \"SELECT retained_d30, feature_name, cnt / sum(cnt) OVER (PARTITION BY retained_d30) AS feature_share FROM (SELECT retained_d30, feature_name, count() AS cnt FROM (SELECT if(dateDiff('day', min(created_at) OVER (PARTITION BY actor_id), max(created_at) OVER (PARTITION BY actor_id)) >= 30, 1, 0) AS retained_d30, coalesce(nullIf(JSONExtractString(properties, 'feature'), ''), nullIf(path, ''), event_id) AS feature_name FROM (SELECT coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, properties, path, event_id, created_at FROM events WHERE created_at >= now() - INTERVAL 60 DAY)) GROUP BY retained_d30, feature_name) ORDER BY retained_d30 DESC, feature_share DESC\" --json"
+      ],
+      "foundation": "- Percentage of Total Activity: When overall usage is dominated by power users, raw activity counts exhibit heavy collinearity. Tracking percentage-of-total metrics controls for volume and reveals the structural feature mix associated with high long-term retention.",
+      "source": "- Fighting Churn with Data, Carl S. Gold -- Part II, Chapter 7: \"Customer Cohorts and Customer Churn\""
+    },
+    {
+      "id": "churn_triage_winback",
+      "title": "Which Churn-Risk Users Should Be Prioritized for Re-Engagement?",
+      "suffix": "Data Fetching",
+      "category": "User Retention & Churn",
+      "prompt": "With many users drifting away, which segment should we prioritize for re-engagement?",
+      "steps": [
+        "1. Run `loopie query --metrics daily_retention --range 60d --grain day --json` to identify the activity decay threshold where churn spikes exponentially.",
+        "2. Run `loopie sql --query \"SELECT user_id, dateDiff('day', max(created_at), now()) AS inactive_days, countIf(created_at >= now() - INTERVAL 30 DAY) AS past_activity FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 60 DAY GROUP BY user_id HAVING inactive_days BETWEEN 7 AND 21 AND past_activity >= 10 ORDER BY past_activity DESC LIMIT 50\" --json` to filter out long-dormant users and target moderately cooling accounts (7-21 days).",
+        "3. Output high-ROI triage win-back list and targeted re-engagement messages."
+      ],
+      "commands": [
+        "loopie query --metrics daily_retention --range 60d --grain day --json",
+        "loopie sql --query \"SELECT user_id, dateDiff('day', max(created_at), now()) AS inactive_days, countIf(created_at >= now() - INTERVAL 30 DAY) AS past_activity FROM events WHERE user_id != '' AND created_at >= now() - INTERVAL 60 DAY GROUP BY user_id HAVING inactive_days BETWEEN 7 AND 21 AND past_activity >= 10 ORDER BY past_activity DESC LIMIT 50\" --json"
+      ],
+      "foundation": "- Triage Intervention Strategy: Outreach resources should be concentrated on moderately disengaged users near the churn risk tipping point. Intervening with completely inactive or long-dormant users yields negligible ROI, whereas re-engaging users at the threshold of cooling off delivers the highest save rate.",
+      "source": "- Fighting Churn with Data, Carl S. Gold -- Part II, Chapter 5: \"Understanding Churn and Customer Behavior\""
+    },
+    {
+      "id": "pre_subscription_funnel",
+      "title": "Pre-Subscription User Behavior Analysis",
+      "suffix": "Data Fetching",
+      "category": "Monetization & Revenue",
+      "prompt": "What behavioral patterns appear before users subscribe?",
+      "steps": [
+        "1. Run `loopie heatmap --template <pricing_page_id> --env production --json` to inspect pricing page clicks and tier selections (passed via URL-encoded `template_id` query parameter; strictly isolated by app/env/template).",
+        "2. Run `loopie pages --range 14d --json` to measure average dwell time and scroll depth on the pricing table.",
+        "3. Run `loopie query --metrics conversion_funnel --range 14d --json` to analyze checkout drop-off from pricing visit to login `identify` to authoritative server-side `revenue`.",
+        "4. Identify checkout UX friction and deliver pricing copy/layout optimization recommendations."
+      ],
+      "commands": [
+        "loopie heatmap --template <pricing_page_id> --json",
+        "loopie pages --range 14d --json",
+        "loopie query --metrics conversion_funnel --range 14d --json"
+      ],
+      "foundation": "- Value Gap & Checkout Friction: Drop-offs at subscription touchpoints stem from either an expectation gap (unclear plan value) or checkout friction (excessive input fields, unclear billing tiers).\n- Intent Telemetry: High pricing-page dwell times combined with zero checkouts signal confusion over packaging tiers or perceived value misalignment.",
+      "source": "- Product-Led Growth, Wes Bush -- Part I, Chapter 5: \"The Value Gap\""
+    },
+    {
+      "id": "subscriber_insights",
+      "title": "Subscriber Insights & Upsell Triggers",
+      "suffix": "Data Fetching",
+      "category": "Monetization & Revenue",
+      "prompt": "What are the defining characteristics of paying subscribers?",
+      "steps": [
+        "1. Run `loopie sql --query \"SELECT coalesce(nullIf(JSONExtractString(properties, 'feature'), ''), nullIf(path, ''), event_id) AS trigger_feature, count() AS hit_count FROM events WHERE user_id IN (SELECT DISTINCT user_id FROM events WHERE user_id != '' AND event_type = 'revenue' AND created_at >= now() - INTERVAL 30 DAY) AND event_type NOT IN ('revenue', 'refund') AND created_at >= now() - INTERVAL 37 DAY GROUP BY trigger_feature ORDER BY hit_count DESC LIMIT 5\" --json` to extract actions taken before upgrading.",
+        "2. Run `loopie query --metrics daily_retention --group-by plan_type --range 60d --json` to compare retention across subscription tiers (if `plan_type` dimension is available in `loopie schema`).",
+        "3. Isolate core conversion triggers to guide premium feature packaging."
+      ],
+      "commands": [
+        "loopie sql --query \"SELECT coalesce(nullIf(JSONExtractString(properties, 'feature'), ''), nullIf(path, ''), event_id) AS trigger_feature, count() AS hit_count FROM events WHERE user_id IN (SELECT DISTINCT user_id FROM events WHERE user_id != '' AND event_type = 'revenue' AND created_at >= now() - INTERVAL 30 DAY) AND event_type NOT IN ('revenue', 'refund') AND created_at >= now() - INTERVAL 37 DAY GROUP BY trigger_feature ORDER BY hit_count DESC LIMIT 5\" --json",
+        "loopie query --metrics daily_retention --group-by plan_type --range 60d --json"
+      ],
+      "foundation": "- Pre-Conversion Trigger Patterns: Free users convert to paid subscriptions upon encountering specific threshold triggers (e.g., approaching usage caps, attempting to unlock premium modules).\n- Plan Cohort Retention: Comparing long-term retention across billing frequencies (monthly vs. annual) and subscription tiers identifies the highest-LTV customer archetypes.",
+      "source": "- Fighting Churn with Data, Carl S. Gold -- Part III, Chapter 8: \"Forecasting Churn\""
+    },
+    {
+      "id": "customer_ltv",
+      "title": "What Is the Customer Lifetime Value (LTV)?",
+      "suffix": "Data Fetching",
+      "category": "Monetization & Revenue",
+      "prompt": "How much revenue does an average user generate over their entire lifecycle?",
+      "steps": [
+        "1. Run `loopie query --metrics daily_retention --range 60d --grain day --json` to estimate the empirical churn rate.",
+        "2. Run `loopie sql --query \"SELECT sum(net_amount) / nullIf(uniqExact(user_id), 0) AS arpu, uniqExact(user_id) AS total_paying_users FROM (SELECT user_id, sumIf(JSONExtractFloat(properties, 'amount'), event_type = 'revenue') - sumIf(JSONExtractFloat(properties, 'amount'), event_type = 'refund') AS net_amount FROM events WHERE user_id != '' AND event_type IN ('revenue', 'refund') AND created_at >= now() - INTERVAL 30 DAY GROUP BY user_id HAVING net_amount > 0)\" --json` to extract monthly ARPU (net of refunds).",
+        "3. Compute LTV using the standard formula: $$\\text{LTV} = \\frac{\\text{ARPU} \\times \\text{Gross Margin} \\times \\text{Retention Rate}}{\\text{Monthly Churn Rate}} - \\text{CAC}$$.",
+        "4. Output LTV calculation and recommended maximum acquisition cost ceilings."
+      ],
+      "commands": [
+        "loopie query --metrics daily_retention --range 60d --grain day --json",
+        "loopie sql --query \"SELECT sum(net_amount) / nullIf(uniqExact(user_id), 0) AS arpu, uniqExact(user_id) AS total_paying_users FROM (SELECT user_id, sumIf(JSONExtractFloat(properties, 'amount'), event_type = 'revenue') - sumIf(JSONExtractFloat(properties, 'amount'), event_type = 'refund') AS net_amount FROM events WHERE user_id != '' AND event_type IN ('revenue', 'refund') AND created_at >= now() - INTERVAL 30 DAY GROUP BY user_id HAVING net_amount > 0)\" --json"
+      ],
+      "foundation": "- LTV Formulation & Retention Decay: Customer Lifetime Value represents the net present value of recurring gross profit generated over a user's relationship with the product:\n  $$\\text{LTV} = \\frac{\\text{ARPU} \\times \\text{Gross Margin} \\times \\text{Retention Rate}}{\\text{Churn Rate}} - \\text{CAC}$$\n- Cohort Integration: Integrating the area under empirical cohort retention curves provides an accurate model of cumulative long-term cash flow.",
+      "source": "- Fighting Churn with Data, Carl S. Gold -- Part III, Chapter 8, Section 8.6: \"Customer Lifetime Value Formula\""
+    },
+    {
+      "id": "cac_payback_period",
+      "title": "Is My CAC Reasonable and What Is the Payback Period?",
+      "suffix": "Data Fetching",
+      "category": "Monetization & Revenue",
+      "prompt": "Is customer acquisition cost (CAC) sustainable, and what is the payback period?",
+      "steps": [
+        "1. Ingest marketing and ad spend inputs divided by new acquired signups to calculate average CAC.",
+        "2. Evaluate the LTV/CAC ratio against the healthy threshold (>= 3.0).",
+        "3. Compute CAC Payback Period: Payback Period = CAC / (Monthly User Gross Profit), verifying it falls under 12 months.",
+        "4. Output unit economics health audit and budget allocation recommendations."
+      ],
+      "commands": [],
+      "foundation": "- Unit Economics Benchmarks:\n  - LTV/CAC Ratio: >= 3.0 indicates sustainable unit economics; < 1.0 signals unprofitable growth where paid acquisition must be halted.\n  - CAC Payback Period: CAC / (Monthly Revenue per User x Gross Margin). A payback window under 12 months ensures working capital safety and reinvestment efficiency.",
+      "source": "- Product-Led Growth, Wes Bush -- Part I, Chapter 1: \"Why Product-Led Growth?\"\n- Fighting Churn with Data, Carl S. Gold -- Part III, Chapter 8: \"Forecasting Churn\""
+    },
+    {
+      "id": "freemium_vs_trial",
+      "title": "Should I Choose Freemium or Free Trial?",
+      "suffix": "Data Fetching",
+      "category": "Monetization & Revenue",
+      "prompt": "Should I offer a permanent Freemium tier or a time-limited Free Trial?",
+      "steps": [
+        "1. Run `loopie paths --range 14d --json` to analyze new user Time-to-Value (TTV).",
+        "2. Run `loopie sql --query \"SELECT countIf(dateDiff('day', signup_time, pay_time) <= 14) / nullIf(count(), 0) AS trial_cvr, avg(dateDiff('day', signup_time, pay_time)) AS avg_days_to_pay FROM (SELECT coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, min(created_at) AS signup_time, minIf(created_at, event_type = 'revenue') AS pay_time, countIf(event_type = 'revenue') AS pay_count FROM events WHERE created_at >= now() - INTERVAL 60 DAY GROUP BY actor_id HAVING pay_count > 0 AND pay_time >= signup_time)\" --json` to measure conversion cycle length.",
+        "3. Apply the MOAT framework: recommend Free Trial if TTV < 5 minutes with immediate standalone value; recommend Freemium if network effects or extended evaluation cycles are required.",
+        "4. Output GTM model selection assessment.",
+        "5. The SQL actor key is a per-row fallback for this analysis. A visitor can appear separately before and after signing in. For unified UV use the backend unique_visitors metric, which deduplicates through identity aliases."
+      ],
+      "commands": [
+        "loopie paths --range 14d --json",
+        "loopie sql --query \"SELECT countIf(dateDiff('day', signup_time, pay_time) <= 14) / nullIf(count(), 0) AS trial_cvr, avg(dateDiff('day', signup_time, pay_time)) AS avg_days_to_pay FROM (SELECT coalesce(nullIf(user_id, ''), anonymous_id) AS actor_id, min(created_at) AS signup_time, minIf(created_at, event_type = 'revenue') AS pay_time, countIf(event_type = 'revenue') AS pay_count FROM events WHERE created_at >= now() - INTERVAL 60 DAY GROUP BY actor_id HAVING pay_count > 0 AND pay_time >= signup_time)\" --json"
+      ],
+      "foundation": "- MOAT Strategic Decision Framework: The choice between Freemium and Free Trial depends on Time-to-Value (TTV), market ocean conditions, and audience motion:\n  - Free Trial: Best suited for products with short TTV (< 5 minutes), clear standalone value, and competitive urgency.\n  - Freemium: Best suited for bottom-up adoption models requiring network effects, longer evaluation cycles, or high organic top-of-funnel expansion.",
+      "source": "- Product-Led Growth, Wes Bush -- Part I, Chapters 2-6: \"The MOAT Framework\""
+    },
+    {
+      "id": "pql_conversion_lead",
+      "title": "When Does a Free User Become a Product Qualified Lead (PQL)?",
+      "suffix": "Data Fetching",
+      "category": "Monetization & Revenue",
+      "prompt": "At what engagement level does a free user qualify for paid marketing or sales outreach?",
+      "steps": [
+        "1. Establish outreach budget limits based on LTV (ensuring sales cost <= LTV / 3).",
+        "2. Run `loopie sql --query \"SELECT user_id, count() AS total_actions, countIf(event_id IN ('export', 'invite') OR path LIKE '%invite%' OR path LIKE '%export%') AS advanced_actions FROM events WHERE user_id != '' AND user_id NOT IN (SELECT DISTINCT user_id FROM events WHERE user_id != '' AND event_type = 'revenue') AND created_at >= now() - INTERVAL 14 DAY GROUP BY user_id HAVING advanced_actions >= 3 ORDER BY total_actions DESC LIMIT 30\" --json` to detect high-intent PQL signals.",
+        "3. Output prioritized lead roster and contextual in-app upgrade triggers."
+      ],
+      "commands": [
+        "loopie sql --query \"SELECT user_id, count() AS total_actions, countIf(event_id IN ('export', 'invite') OR path LIKE '%invite%' OR path LIKE '%export%') AS advanced_actions FROM events WHERE user_id != '' AND user_id NOT IN (SELECT DISTINCT user_id FROM events WHERE user_id != '' AND event_type = 'revenue') AND created_at >= now() - INTERVAL 14 DAY GROUP BY user_id HAVING advanced_actions >= 3 ORDER BY total_actions DESC LIMIT 30\" --json"
+      ],
+      "foundation": "- Economic Outreach Boundary: Direct sales or personalized marketing outreach is only economically viable when CAC remains capped at CAC <= LTV / 3.\n- Product Qualified Leads (PQL): Identifying high-intent behavioral thresholds (approaching capacity limits, multi-seat invitations) ensures sales effort is directed only at users who have already experienced core product value.",
+      "source": "- Product-Led Growth, Wes Bush -- Part III: \"Product-Led Go-to-Market Strategy\""
+    },
+    {
+      "id": "viral_growth_loops",
+      "title": "Does My Product Have Viral Growth Loops?",
+      "suffix": "Data Fetching",
+      "category": "Virality & Team Efficiency",
+      "prompt": "Does my product have viral self-propagation loops? Do users bring in new users?",
+      "steps": [
+        "1. Run `loopie sql --query \"SELECT countIf(event_id = 'invite_sent') / nullIf(uniqExact(coalesce(nullIf(user_id, ''), anonymous_id)), 0) AS invites_per_user, countIf(event_id = 'invite_accepted') / nullIf(countIf(event_id = 'invite_sent'), 0) AS invite_cvr FROM events WHERE created_at >= now() - INTERVAL 30 DAY\" --json` to compute invites per user (i) and conversion rate (c).",
+        "2. Calculate the viral coefficient K-factor: K = i x c; and estimate the average viral cycle time.",
+        "3. Run `loopie pages --range 14d --json` to locate moments where users complete creations or export results.",
+        "4. Output virality evaluation report and strategic share-prompt placement recommendations.",
+        "5. The SQL actor key is a per-row fallback for this analysis. A visitor can appear separately before and after signing in. For unified UV use the backend unique_visitors metric, which deduplicates through identity aliases."
+      ],
+      "commands": [
+        "loopie sql --query \"SELECT countIf(event_id = 'invite_sent') / nullIf(uniqExact(coalesce(nullIf(user_id, ''), anonymous_id)), 0) AS invites_per_user, countIf(event_id = 'invite_accepted') / nullIf(countIf(event_id = 'invite_sent'), 0) AS invite_cvr FROM events WHERE created_at >= now() - INTERVAL 30 DAY\" --json",
+        "loopie pages --range 14d --json"
+      ],
+      "foundation": "- Viral Loop Dynamics: Viral expansion is governed by the K-factor and Viral Cycle Time:\n  - Viral Coefficient (K): K = i x c (invitations sent per user x conversion rate per invite). K > 1 creates exponential compounding growth; K > 0.2 significantly reduces blended CAC.\n  - Viral Cycle Time: Minimizing the time between receiving an invite and sending the next invite accelerates compound expansion.\n  - Trigger Placement: Sharing prompts should be embedded at the peak moments of value realization (e.g., completing an artifact or achieving a milestone).",
+      "source": "- Hacking Growth, Sean Ellis & Morgan Brown -- Part II, Chapter 8: \"Referral: Tapping the Viral Loop\""
+    },
+    {
+      "id": "outcome_vs_output",
+      "title": "Are We Truly Improving the Product or Shipping Outputs?",
+      "suffix": "Data Fetching",
+      "category": "Virality & Team Efficiency",
+      "prompt": "Are we genuinely improving product outcomes or merely shipping outputs?",
+      "steps": [
+        "1. Run `loopie query --metrics daily_retention --range 60d --grain day --json` and `loopie summary --range 60d --json` to track target outcomes (retention, key conversion, active stickiness) across multiple historical releases.",
+        "2. Measure the proportion of releases that generated statistically positive outcome shifts to calculate the Iteration Win Rate (Win Rate = Successful Releases / Total Releases).",
+        "3. If Win Rate < 50%, trigger a Product Kata strategic pivot alert.",
+        "4. Output iteration scorecard and roadmap realignment guidance."
+      ],
+      "commands": [
+        "loopie query --metrics daily_retention --range 60d --grain day --json",
+        "loopie summary --range 60d --json"
+      ],
+      "foundation": "- Product Kata & Outcome Accountability: Development velocity (story points completed, features released) represents output rather than outcome. Healthy product management tracks the \"Iteration Win Rate\" -- the percentage of releases that positively move target user outcomes (retention, conversion, core task completion).",
+      "source": "- Escaping the Build Trap, Melissa Perri -- Part IV, Chapter 15: \"The Product Kata\" & Chapter 16: \"Setting Direction and Product Metrics\""
+    },
+    {
+      "id": "build_trap_diagnosis",
+      "title": "Are We Trapped in Building Features Nobody Wants?",
+      "suffix": "Data Fetching",
+      "category": "Virality & Team Efficiency",
+      "prompt": "Are we building unwanted features? How do we avoid wasted effort?",
+      "steps": [
+        "1. Run `loopie pages --range 30d --json` to audit pageviews, UVs, and active adoption rates across all shipped features.",
+        "2. Run `loopie sql --query \"SELECT coalesce(nullIf(JSONExtractString(properties, 'feature'), ''), nullIf(path, ''), event_id) AS feature_name, uniqExact(coalesce(nullIf(user_id, ''), anonymous_id)) AS active_users, uniqExact(coalesce(nullIf(user_id, ''), anonymous_id)) / nullIf((SELECT uniqExact(coalesce(nullIf(user_id, ''), anonymous_id)) FROM events WHERE created_at >= now() - INTERVAL 30 DAY), 0) AS adoption_rate FROM events WHERE created_at >= now() - INTERVAL 30 DAY GROUP BY feature_name ORDER BY adoption_rate ASC LIMIT 20\" --json` to isolate zombie features with < 5% adoption.",
+        "3. Assess whether low-usage features contribute cognitive load or page bloat.",
+        "4. Output feature deprecation and UI simplification recommendations.",
+        "5. The SQL actor key is a per-row fallback for this analysis. A visitor can appear separately before and after signing in. For unified UV use the backend unique_visitors metric, which deduplicates through identity aliases."
+      ],
+      "commands": [
+        "loopie pages --range 30d --json",
+        "loopie sql --query \"SELECT coalesce(nullIf(JSONExtractString(properties, 'feature'), ''), nullIf(path, ''), event_id) AS feature_name, uniqExact(coalesce(nullIf(user_id, ''), anonymous_id)) AS active_users, uniqExact(coalesce(nullIf(user_id, ''), anonymous_id)) / nullIf((SELECT uniqExact(coalesce(nullIf(user_id, ''), anonymous_id)) FROM events WHERE created_at >= now() - INTERVAL 30 DAY), 0) AS adoption_rate FROM events WHERE created_at >= now() - INTERVAL 30 DAY GROUP BY feature_name ORDER BY adoption_rate ASC LIMIT 20\" --json"
+      ],
+      "foundation": "- Build Trap Diagnosis: The Build Trap occurs when organizations equate feature volume with business value. Deploying features without validating actual user adoption or outcome lift leads to bloated products, cognitive overload, and rising churn.",
+      "source": "- Escaping the Build Trap, Melissa Perri -- Part I: \"The Build Trap\" & Part IV, Chapter 15: \"The Product Kata\""
+    },
+    {
+      "id": "ice_scoring_prioritize",
+      "title": "How to Prioritize Growth and Feature Ideas with ICE Scoring?",
+      "suffix": "Data Fetching",
+      "category": "Virality & Team Efficiency",
+      "prompt": "How should we prioritize a large backlog of feature ideas?",
+      "steps": [
+        "1. Compile candidate growth experiments and feature backlog items.",
+        "2. Run `loopie query --metrics pageviews,conversion_funnel --range 14d --grain day --json` and `loopie pages --range 14d --json` to quantify potential bottleneck Impact (1-10); assess historical test success to estimate Confidence (1-10); collect engineering effort estimates for Ease (1-10).",
+        "3. Compute the composite ICE Score: $$\\text{ICE} = \\frac{\\text{Impact} + \\text{Confidence} + \\text{Ease}}{3}$$.",
+        "4. Sort ideas in descending order by ICE score and output high-leverage sprint priorities."
+      ],
+      "commands": [
+        "loopie query --metrics pageviews,conversion_funnel --range 14d --grain day --json",
+        "loopie pages --range 14d --json"
+      ],
+      "foundation": "- ICE Prioritization Framework: In agile iteration, generating ideas is cheap while implementation is expensive. The ICE scoring model provides a disciplined quantitative ranking:\n  $$\\text{ICE Score} = \\frac{\\text{Impact} + \\text{Confidence} + \\text{Ease}}{3}$$\n  where Impact is estimated from bottleneck data, Confidence from historical validation, and Ease from engineering effort.",
+      "source": "- Hacking Growth, Sean Ellis & Morgan Brown -- Part I, Chapter 4: \"High-Tempo Testing\""
+    },
+    {
+      "id": "create_retention_matrix",
+      "title": "Create 30-Day New User Retention Matrix Dashboard",
+      "suffix": "Data Fetching, Dashboard Creation",
+      "category": "Dashboard Creation",
+      "prompt": "Create a 30-day new user retention matrix dashboard in Loopie: Please prioritize calling Loopie CLI (Action: create_retention_matrix) to execute the above requirements.",
+      "steps": [
+        "1. Run `loopie query --metrics daily_retention --range 30d --grain day --json` to retrieve cohort retention decay curves, and `loopie dashboard init --json` to prepare the local dashboard metric configuration.",
+        "2. Parse the JSON response to extract local dashboard `url` (or `dashboard_id` / `dashboard_url`) and cohort retention metrics.",
+        "3. Return the generated dashboard link and retention curve interpretation guide to the user.",
+        "4. Raw events are retained for 31 days on Free and 3 years on paid plans, with a 90-day grace period after downgrade. Previously retained aggregates may still be visible after raw-event cleanup. Purged events cannot be recovered by upgrading, and a missing historical breakdown must not be read as zero activity."
+      ],
+      "commands": [
+        "loopie query --metrics daily_retention --range 30d --grain day --json",
+        "loopie dashboard init --json"
+      ],
+      "foundation": "- Cohort Matrix Telemetry: Organizing users into daily registration cohorts and tracking discrete 30-day retention decay reveals whether retention curves are systematically flattening over time. It isolates acquisition quality anomalies on specific days from macro product trends.",
+      "source": "- Fighting Churn with Data, Carl S. Gold -- Part I, Chapter 3: \"Cohort Analysis\" & Part II, Chapter 7: \"Customer Cohorts and Customer Churn\""
+    },
+    {
+      "id": "create_funnel_dashboard",
+      "title": "Create Sequential Step Conversion Funnel Dashboard",
+      "suffix": "Data Fetching, Dashboard Creation",
+      "category": "Dashboard Creation",
+      "prompt": "Inspect core workflows in code and create a step conversion funnel dashboard in Loopie:",
+      "steps": [
+        "1. Scan frontend code and semantic context (`.loopie/contexts/<app_id>.md`) to identify the core sequential workflow (e.g., Landing -> Signup -> Core Action -> Conversion).",
+        "2. Run `loopie query --metrics conversion_funnel --range 14d --json` and `loopie dashboard init --json` to inspect funnel step drop-offs and generate the local funnel dashboard configuration.",
+        "3. Extract and return the live dashboard `url` and step conversion summary to the user."
+      ],
+      "commands": [
+        "loopie query --metrics conversion_funnel --range 14d --json",
+        "loopie dashboard init --json"
+      ],
+      "foundation": "- Multi-Step Funnel Telemetry: Sequential workflows (onboarding, setup, publishing) require step-by-step drop-off measurement. Pinpointing the steepest step-level drop identifies the primary cognitive or operational friction point in the user journey.",
+      "source": "- Product-Led Growth, Wes Bush -- Part III, Chapter 13: \"The Bowling Alley Framework\"\n- Trustworthy Online Controlled Experiments, Ron Kohavi, Diane Tang, Ya Xu -- Part I, Chapter 2: \"Running and Analyzing Experiments\""
+    },
+    {
+      "id": "config_ab_telemetry",
+      "title": "Configure A/B Test Event Tracking",
+      "suffix": "Data Fetching",
+      "category": "Advanced Configuration & Tracking",
+      "prompt": "Configure A/B test behavioral telemetry:",
+      "steps": [
+        "1. Prompt user to locate component rendering and split logic in frontend code.",
+        "2. Instrument experiment exposure using the singleton Loopie SDK (`loopie.track('experiment_exposure', { experiment_id: '<exp_id>', variant: 'control' | 'treatment' })`).",
+        "3. Establish an A/A testing validation stage (e.g. control-arm A/A sub-tagging or dry run), and run `loopie doctor --json` to verify telemetry ingestion health and split symmetry.",
+        "4. Ensure telemetry from both variants is reported independently for subsequent retention and conversion analysis."
+      ],
+      "commands": [
+        "loopie doctor --json"
+      ],
+      "foundation": "- Variant Telemetry Tagging & Isolation: Reliable online experimentation requires event-level isolation. Emitting persistent experiment_id and variant tags prevents crossover contamination across multi-page user sessions.\n- Pre-Experiment A/A Validation: Incorporating an A/A test phase before launching A/B variants verifies telemetry symmetry and split integrity, preventing invalid experiment outcomes.",
+      "source": "- Trustworthy Online Controlled Experiments, Ron Kohavi, Diane Tang, Ya Xu -- Part I, Chapter 2: \"Running and Analyzing Experiments\" & Part V, Chapter 19: \"A/A Tests\""
+    },
+    {
+      "id": "track_aha_moment",
+      "title": "Track and Measure User Aha Moment",
+      "suffix": "Data Fetching, Dashboard Creation",
+      "category": "Advanced Configuration & Tracking",
+      "prompt": "Instrument and analyze user Aha Moment milestones:",
+      "steps": [
+        "1. Instrument the value completion trigger via singleton SDK (`loopie.track('aha_moment_achieved', { milestone_type: '<type>', time_to_reach: <seconds> })`) aligned with `.loopie/contexts/<app_id>.events.json`.",
+        "2. Run `loopie dashboard init --json` (and `loopie dashboard apply --file .loopie/dashboard.json --json` after updating metric definitions) to configure local Aha Moment retention tracking.",
+        "3. Return the local dashboard URL (`loopie dashboard page --json`) and verify telemetry ingestion."
+      ],
+      "commands": [
+        "loopie dashboard init --json",
+        "loopie dashboard apply --file .loopie/dashboard.json --json",
+        "loopie dashboard page --json"
+      ],
+      "foundation": "- Milestone Telemetry & Dual-Cohort Tracking: Tracking Aha Moments requires capturing both time-to-milestone and action frequency. Dashboards must visualize 30-day retention curves comparing users who achieved the Aha Moment versus those who did not.",
+      "source": "- Hacking Growth, Sean Ellis & Morgan Brown -- Part I, Chapter 3: \"Determining Your Growth Levers\""
+    },
+    {
+      "id": "track_subscription_revenue",
+      "title": "Track Subscription Revenue & Build Daily Subscription Dashboard",
+      "suffix": "Data Fetching, Dashboard Creation",
+      "category": "Advanced Configuration & Tracking",
+      "prompt": "Track subscription revenue and connect usage with revenue events:",
+      "steps": [
+        "1. Send 100% of billing events exclusively from your backend via `POST /api/v1/ingest` using a server secret key (`sec_xxx` in `LOOPIE_SECRET_KEY`) and `X-Loopie-App-Id` header (`event_type = 'revenue'` or `'refund'`, idempotent `event_id`, `user_id`, `environment`, `properties.amount`, and 3-letter ISO `currency`). Never send financial events from the browser; public `/v1/collect` rejects them.",
+        "2. Run `loopie query --metrics revenue_composition --range 30d --json` to verify per-currency net revenue (`revenue` minus `refund`, including negative net revenue), order counts, and refund counts.",
+        "3. Run `loopie dashboard init --json` (and `loopie dashboard apply --file .loopie/dashboard.json --json` after updating metric definitions) to configure subscription and net revenue metrics in the local dashboard, then return `loopie dashboard page --json`."
+      ],
+      "commands": [
+        "loopie query --metrics revenue_composition --range 30d --json",
+        "loopie dashboard init --json",
+        "loopie dashboard apply --file .loopie/dashboard.json --json",
+        "loopie dashboard page --json"
+      ],
+      "foundation": "- Behavior & Revenue Telemetry Integration: Binding event-level telemetry (amount, currency, user_id) to behavioral user paths enables precise calculation of Customer Lifetime Value (LTV) and sets empirical ceilings for Customer Acquisition Cost (CAC).",
+      "source": "- Fighting Churn with Data, Carl S. Gold -- Part III, Chapter 8: \"Forecasting Churn\""
+    },
+    {
+      "id": "game_rage_click_diagnosis",
+      "title": "Why Do Players Keep Tapping the Same Spot in a Level?",
+      "suffix": "Data Fetching",
+      "category": "Advanced Configuration & Tracking",
+      "prompt": "Diagnose rage clicks and blockers inside the virtual levels of my H5 game:",
+      "steps": [
+        "1. Verify scene instrumentation first: the loader must be `<script data-mode=\"game\">` (or `initLoopie({ token, mode: \"game\" })`), and every menu, level-select, level, and result transition must call `window.loopie.setVirtualPath(\"/game/level-1\", \"Level 1\")`. Without a virtual path there is no per-level split. Also confirm non-canvas UI is marked with `data-loopie-field`, `data-loopie-menu` / `data-loopie-label`, and native `<details>`.",
+        "2. Run `loopie query --metrics event_count --group-by path --grain none --filter \"event_name=rage_click\" --range 7d --env production --json`. `rage_click` has no dedicated route; it is queried through `POST /api/ai/apps/{app_id}/analytics/query` with `panels` required.",
+        "3. For the same `path`, query the 32x32 grid via `analytics/query` with `metric: \"canvas_heatmap\"`, `chart_type: \"table\"` (backed by `heatmap_grid_snapshot`) and compare it with that level's `level_fail` count to separate \"one spot hammered\" from \"the whole level fails together\".",
+        "4. Report top rage-click levels, the hot `cell`, and the `level_fail` movement, then rank fixes (hit-testing, larger hit area, action feedback, difficulty tuning). Thresholds are fixed at a 2-second window, 30px Euclidean distance, and the 5th click (more than 4). Never infer button semantics from canvas pixel percentages and never count canvas `dead_click`."
+      ],
+      "commands": [
+        "loopie query --metrics event_count --group-by path --grain none --filter \"event_name=rage_click\" --range 7d --env production --json",
+        "loopie query --metrics canvas_heatmap --group-by path --range 7d --env production --json"
+      ],
+      "foundation": "- Interaction Friction Attribution: Rage clicks concentrated in a single grid cell usually indicate offset hit-testing, an undersized hit area, or a target that looks clickable but is not. Rage clicks rising together with level failures point to difficulty pacing and missing action feedback, so the two signals must be attributed separately.\n- Spatial Heat x Behavioral Frequency Cross-Check: A 32x32 canvas grid only describes relative position distribution and carries no button semantics; it must be cross-checked against business events (`level_fail`, in-level `custom` events) before becoming an actionable conclusion.",
+      "source": "- Don't Make Me Think, Revisited, Steve Krug -- Chapter 9: \"Usability Testing\""
+    },
+    {
+      "id": "setup_init",
+      "title": "Quick Start: One-Click Integration of Local Project with Analytics",
+      "suffix": "None",
+      "category": "Initial Setup",
+      "prompt": "Install Loopie data query CLI, install tracking SDK for the project, track product analytics, retrieve dashboard URL, and obtain agent API key for data analysis.",
+      "steps": [
+        "1. Run CLI initialization command: `loopie init --json` in the target frontend project directory.",
+        "2. Present the standard product profile & dashboard summary (including: Product Name, App ID, Code Injection file, User Account Status, Live Dashboard / Product Activation URL);",
+        "3. Prompt the user for their email address when unauthenticated (informing them that you will register on their behalf and Loopie will send an activation Magic Link email);",
+        "4. Upon receiving the user's email, run: `loopie auth bind --email <email> --json`.",
+        "5. Account applications query and management:\n- When the user asks to \"list apps\", \"view my applications\", or \"check account apps\", run `loopie apps list --json`.\n- [Strict Guardrail]: Do NOT use system filesystem traversal (e.g. Get-ChildItem, find, dir, ls) on local disk to guess applications; always fetch full registered applications via the CLI interface.\n- If AUTH_REQUIRED is returned, prompt the user to click the Magic Link, run `loopie auth login`, or configure their Access Secret via `loopie auth set --secret-stdin`."
+      ],
+      "commands": [
+        "loopie init --json",
+        "loopie auth bind --email <email> --json",
+        "loopie apps list --json"
+      ],
+      "foundation": "",
+      "source": ""
+    },
+    {
+      "id": "remove_sdk",
+      "title": "Remove SDK and Local Context Files & Permanently Delete Product Data",
+      "suffix": "None",
+      "category": "Initial Setup",
+      "prompt": "Remove Loopie SDK and local context files from local project, and permanently delete the product and its analytics data from account:",
+      "steps": [
+        "1. Read `.loopie.json` in local project root to get product name, `app_id`, and instrumented file paths.",
+        "2. Clearly display the product name and `app_id` to be deleted. Warn the user that this will permanently delete the product and its analytics data from their cloud account, while keeping local application source code untouched. Pause for explicit user confirmation.",
+        "3. Upon confirmation, run `loopie clean all --json` (or `loopie clean sdk --json` to keep `.loopie.json`) to remove SDK imports, instrumentation code, and local context artifacts.",
+        "4. Run `loopie apps delete --app-id <app_id> --force --json` to permanently delete the cloud application and analytics data."
+      ],
+      "commands": [
+        "loopie clean all --json",
+        "loopie apps delete --app-id <app_id> --force --json"
+      ],
+      "foundation": "",
+      "source": ""
+    },
+    {
+      "id": "uninstall_cli",
+      "title": "Delete Loopie CLI and Restore Project",
+      "suffix": "None",
+      "category": "Initial Setup",
+      "prompt": "Uninstall Loopie CLI cleanly using `loopie uninstall --json` (with `--force` after explicit user confirmation).",
+      "steps": [
+        "1. Confirm with the user before removing the Loopie CLI binary and global configuration.",
+        "2. Run `loopie uninstall --force --json` (or `npm uninstall -g @loopie-sh/cli` if installed via NPM)."
+      ],
+      "commands": [
+        "loopie uninstall --force --json"
+      ],
+      "foundation": "",
+      "source": ""
+    },
+    {
+      "id": "generate_context",
+      "title": "Update Local Business Context: Generate Descriptions for All Pages and Buttons",
+      "suffix": "None",
+      "category": "Initial Setup",
+      "prompt": "Update local business context: rescan local frontend pages and buttons, refresh local business descriptions in `.loopie/contexts/<app_id>.md` and `.loopie/contexts/<app_id>.json` so AI analytics understands the exact business context and control IDs behind each metric:",
+      "steps": [
+        "1. Check `./.loopie.json` for current `app_id` and product name.",
+        "2. Run `loopie context generate --json` to execute AST static code scan across frontend code and routes to extract page purposes, feature copy, interactive buttons, test IDs, selectors, and exact source code locations.",
+        "3. Verify `.loopie/contexts/<app_id>.md`, `.loopie/contexts/<app_id>.json`, and `.loopie/contexts/<app_id>.events.json` are updated."
+      ],
+      "commands": [
+        "loopie context generate --json"
+      ],
+      "foundation": "",
+      "source": ""
+    },
+    {
+      "id": "doctor_diagnose",
+      "title": "Test Loopie Telemetry Pipeline and Environment",
+      "suffix": "None",
+      "category": "Troubleshooting & Diagnostics",
+      "prompt": "Diagnose Loopie telemetry pipeline and environment health: Please prioritize calling Loopie CLI (Action: doctor_diagnose) to execute the above requirements.",
+      "steps": [
+        "1. Run `loopie doctor --json` to execute full-stack environment and telemetry pipeline diagnostics.",
+        "2. Inspect all 7 health checks: `local_config`, `sdk_dependency`, `code_injection`, `ingestion_connectivity`, `auth_credential`, `email_binding`, and `schema_freshness`.",
+        "3. If any check reports `fail` or `warn`, output exact remediation instructions based on returned `remedy` and error codes."
+      ],
+      "commands": [
+        "loopie doctor --json"
+      ],
+      "foundation": "- Data Pipeline Sanity Verification: Twyman's Law states that any metric or figure that looks unusual or overly perfect is usually the result of a data pipeline error or instrumentation failure. Immediate end-to-end diagnostic checks eliminate silent ingestion drops, credential errors, and network blocks.",
+      "source": "- Trustworthy Online Controlled Experiments, Ron Kohavi, Diane Tang, Ya Xu -- Part I, Chapter 3: \"Twyman's Law and Experimentation Trustworthiness\""
+    },
+    {
+      "id": "debug_mode_verify",
+      "title": "Enable Local Debug Mode and Verify Event Reporting",
+      "suffix": "None",
+      "category": "Troubleshooting & Diagnostics",
+      "prompt": "Enable local debug mode and verify event ingestion:",
+      "steps": [
+        "1. Enable debug flag in local SDK initialization: `initLoopie({ token: '<app_token>', host: '<collector_host>', debug: true })` (or HTML `data-token` + `data-host`; do not use legacy `data-app-id` or `appId`).",
+        "2. Localhost events are automatically tagged as staging; open browser DevTools (F12) to inspect real-time console logs and HTTP 200 responses.",
+        "3. Run `loopie summary --env staging --range 24h --json` to verify staging data reception.",
+        "4. For an individual feedback or error report, users with access to that report can inspect up to the last 30 steps in properties.$breadcrumbs. These steps are diagnostic attachments and contribute zero additional behavior events."
+      ],
+      "commands": [
+        "loopie summary --env staging --range 24h --json"
+      ],
+      "foundation": "- Environment Isolation & Telemetry Purity: Isolating development/staging telemetry from production environments is essential to prevent synthetic test events from contaminating conversion funnels and retention baselines.",
+      "source": "- Fighting Churn with Data, Carl S. Gold -- Part I, Chapter 2: \"Measuring Churn\""
+    },
+    {
+      "id": "production_smoke_test",
+      "title": "Test Event Reporting in Production Build & Release Environments",
+      "suffix": "None",
+      "category": "Troubleshooting & Diagnostics",
+      "prompt": "Verify event reporting in production build and release environments:",
+      "steps": [
+        "1. Run production build (e.g., `npm run build`) to ensure bundlers do not strip SDK code.",
+        "2. Confirm Content Security Policy (CSP) `connect-src` allows Loopie ingestion endpoints.",
+        "3. Launch preview server, trigger test sessions, and run `loopie summary --range 24h --json` to confirm production event ingestion.",
+        "4. Free includes 100K events per month. Free and purchased allowances have no forced sampling. The default rate is 1.0. Over-quota protection or explicit configuration can sample whole sessions or users at 0.2 or 0.05. Rates 1.0, 0.2 and 0.05 have weights 1, 5 and 20. Exempt core events always carry weight 1."
+      ],
+      "commands": [
+        "loopie summary --range 24h --json"
+      ],
+      "foundation": "- Production Ingestion Guardrails: Production asset bundling, Content Security Policies (CSP), and client-side ad blockers can silently intercept telemetry requests. Full-stack smoke testing in staging/production builds ensures telemetry resilience before general release.",
+      "source": "- Trustworthy Online Controlled Experiments, Ron Kohavi, Diane Tang, Ya Xu -- Part V, Chapter 21: \"Sample Ratio Mismatch and Other Trust-Related Guardrail Metrics\""
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "schema": "loopie-gate-corpus/v1",
+  "description": "Shared gate test corpus for purpose quality (D1/D3/H4), route sanity (H1 fake routes), and path guard negative cases.",
+  "purposes": [
+    { "id": "p01", "lang": "en", "category": "normal", "text": "Validates the shipping address and inventory before order submission, then navigates to the order confirmation page", "expected": { "generic": false } },
+    { "id": "p02", "lang": "en", "category": "normal", "text": "Expands the filter panel to filter the current product list by brand, price range, and rating", "expected": { "generic": false } },
+    { "id": "p03", "lang": "en", "category": "normal", "text": "Saves the current configuration as a draft and shows unpublished local changes in the header", "expected": { "generic": false } },
+    { "id": "p04", "lang": "en", "category": "normal", "text": "Switches between dark and light themes and immediately updates the color variables across the interface", "expected": { "generic": false } },
+    { "id": "p05", "lang": "en", "category": "normal", "text": "Undoes the previous canvas edit and restores the most recent history snapshot", "expected": { "generic": false } },
+    { "id": "p06", "lang": "en", "category": "normal", "text": "Uploads a local CSV file, previews the first 20 parsed rows, and writes them into the data table", "expected": { "generic": false } },
+    { "id": "p07", "lang": "en", "category": "normal", "text": "Mark todos as completed", "expected": { "generic": false } },
+    { "id": "p08", "lang": "en", "category": "normal", "text": "Configure input placeholder text", "expected": { "generic": false } },
+
+    { "id": "p09", "lang": "en", "category": "normal", "text": "Validates shipping and payment details, creates the order request, and navigates to the confirmation page", "expected": { "generic": false } },
+    { "id": "p10", "lang": "en", "category": "normal", "text": "Filters the product list by brand, price range, and rating without leaving the current page", "expected": { "generic": false } },
+    { "id": "p11", "lang": "en", "category": "normal", "text": "Saves the current configuration as a draft and marks unpublished local changes in the header", "expected": { "generic": false } },
+    { "id": "p12", "lang": "en", "category": "normal", "text": "Switches the interface between dark and light mode and updates theme variables immediately", "expected": { "generic": false } },
+    { "id": "p13", "lang": "en", "category": "normal", "text": "Copies the current share URL to the system clipboard and shows a confirmation toast", "expected": { "generic": false } },
+    { "id": "p14", "lang": "en", "category": "normal", "text": "Opens the export dialog so the user can choose a date range and fields before downloading", "expected": { "generic": false } },
+    { "id": "p15", "lang": "en", "category": "normal", "text": "Uploads a local CSV file, previews the first 20 parsed rows, and appends them to the table", "expected": { "generic": false } },
+    { "id": "p16", "lang": "en", "category": "normal", "text": "Restores the previous verified release in production and records the rollback in the audit log", "expected": { "generic": false } },
+
+    { "id": "p17", "lang": "en", "category": "normal", "text": "Toggles the Sidebar collapse state and keeps the user preference after a page refresh", "expected": { "generic": false } },
+    { "id": "p18", "lang": "en", "category": "normal", "text": "Submits the Checkout form and navigates to the payment result page", "expected": { "generic": false } },
+    { "id": "p19", "lang": "en", "category": "normal", "text": "Exports the current filtered results as CSV, including visible columns and sort order", "expected": { "generic": false } },
+    { "id": "p20", "lang": "en", "category": "normal", "text": "Types a keyword into the Search input and presses Enter to run an in-page search", "expected": { "generic": false } },
+
+    { "id": "p21", "lang": "en", "category": "boilerplate", "text": "Perform action", "expected": { "generic": true, "reason": "generic_fluff" } },
+    { "id": "p22", "lang": "en", "category": "boilerplate", "text": "Click button", "expected": { "generic": true, "reason": "generic_fluff" } },
+    { "id": "p23", "lang": "en", "category": "boilerplate", "text": "Handle user request", "expected": { "generic": true, "reason": "generic_fluff" } },
+    { "id": "p24", "lang": "en", "category": "boilerplate", "text": "Provide convenient service", "expected": { "generic": true, "reason": "generic_fluff" } },
+    { "id": "p25", "lang": "en", "category": "boilerplate", "text": "Click this button to perform the action", "expected": { "generic": true, "reason": "d3_generic_pattern" } },
+    { "id": "p26", "lang": "en", "category": "boilerplate", "text": "Used to perform related feature", "expected": { "generic": true, "reason": "d3_generic_pattern" } },
+    { "id": "p27", "lang": "en", "category": "boilerplate", "text": "Modify this content", "expected": { "generic": true, "reason": "d3_generic_pattern" } },
+    { "id": "p28", "lang": "en", "category": "boilerplate", "text": "Does something", "expected": { "generic": true, "reason": "d3_generic_pattern" } },
+
+    { "id": "p29", "lang": "en", "category": "location_suffix", "text": "Publish Build (located in header)", "expected": { "generic": false, "location_suffix": true } },
+    { "id": "p30", "lang": "en", "category": "location_suffix", "text": "Publish Build (top-right)", "expected": { "generic": false, "location_suffix": true } },
+    { "id": "p31", "lang": "en", "category": "location_suffix", "text": "Retry deployment (line 12)", "expected": { "generic": false, "location_suffix": true } },
+    { "id": "p32", "lang": "en", "category": "location_suffix", "text": "Open build log (see component file)", "expected": { "generic": false, "location_suffix": true } },
+    { "id": "p33", "lang": "en", "category": "location_suffix", "text": "Save draft (bottom-right)", "expected": { "generic": false, "location_suffix": true } },
+    { "id": "p34", "lang": "en", "category": "location_suffix", "text": "Delete item (located in footer)", "expected": { "generic": false, "location_suffix": true } },
+    { "id": "p35", "lang": "en", "category": "location_suffix", "text": "View details (line: 42)", "expected": { "generic": false, "location_suffix": true } },
+    { "id": "p36", "lang": "en", "category": "location_suffix", "text": "Refresh table (in sidebar)", "expected": { "generic": false, "location_suffix": true } },
+
+    { "id": "p37", "lang": "en", "category": "disabled_phrase", "text": "Publish Build is disabled when unavailable.", "expected": { "generic": false, "sample_suffix": true } },
+    { "id": "p38", "lang": "en", "category": "disabled_phrase", "text": "Submit Order button is disabled when unavailable.", "expected": { "generic": false, "sample_suffix": true } },
+    { "id": "p39", "lang": "en", "category": "disabled_phrase", "text": "Retry button disabled when unavailable.", "expected": { "generic": false, "sample_suffix": true } },
+    { "id": "p40", "lang": "en", "category": "disabled_phrase", "text": "Download export is disabled when unavailable", "expected": { "generic": false, "sample_suffix": true } },
+    { "id": "p41", "lang": "en", "category": "disabled_phrase", "text": "Save draft, disabled when unavailable.", "expected": { "generic": false, "sample_suffix": true } },
+    { "id": "p42", "lang": "en", "category": "disabled_phrase", "text": "Rollback release icon is disabled when unavailable.", "expected": { "generic": false, "sample_suffix": true } },
+
+    { "id": "p43", "lang": "en", "category": "placeholder_regression", "text": "TODO: fill later", "expected": { "generic": true, "reason": "explicit_placeholder" } },
+    { "id": "p44", "lang": "en", "category": "placeholder_regression", "text": "placeholder description", "expected": { "generic": true, "reason": "explicit_placeholder" } },
+    { "id": "p45", "lang": "en", "category": "short_sample", "text": "Submit", "expected": { "generic": false } },
+    { "id": "p46", "lang": "en", "category": "short_sample", "text": "Save", "expected": { "generic": false } },
+    { "id": "p47", "lang": "en", "category": "short_sample", "text": "Cancel", "expected": { "generic": false } },
+    { "id": "p48", "lang": "en", "category": "short_sample", "text": "Delete", "expected": { "generic": false } },
+    { "id": "p49", "lang": "en", "category": "short_sample", "text": "Login", "expected": { "generic": false } },
+    { "id": "p50", "lang": "en", "category": "short_sample", "text": "Refresh", "expected": { "generic": false } }
+  ],
+  "purpose_groups": {
+    "short_sample_groups": [
+      {
+        "id": "short_10",
+        "size": 10,
+        "description": "10 short purpose samples (below D1 minimum denominator 20)",
+        "items": ["Submit", "Save", "Delete", "Cancel", "Confirm", "Back", "Refresh", "Export", "Copy", "Login"]
+      },
+      {
+        "id": "short_20",
+        "size": 20,
+        "description": "20 short purpose samples (at D1 minimum denominator 20)",
+        "items": ["Submit", "Save", "Delete", "Cancel", "Confirm", "Back", "Refresh", "Export", "Copy", "Login", "Search", "Filter", "Reset", "Apply", "Close", "Open", "Share", "Download", "Upload", "Edit"]
+      },
+      {
+        "id": "short_33",
+        "size": 33,
+        "description": "33 short purpose samples (inside 10-33 group range)",
+        "items": ["Submit", "Save", "Delete", "Cancel", "Confirm", "Back", "Refresh", "Export", "Copy", "Login", "Search", "Filter", "Reset", "Apply", "Close", "Open", "Share", "Download", "Upload", "Edit", "Create", "View", "Details", "Previous", "Next", "Finish", "Continue", "Retry", "Help", "Settings", "Home", "Sign out", "Print"]
+      }
+    ]
+  },
+  "routes": [
+    { "id": "r01", "route": "/", "expected_valid": true, "category": "valid_root", "note": "Root route is always valid." },
+    { "id": "r02", "route": "/UserList", "expected_valid": true, "category": "valid_pascal_case", "note": "Legitimate PascalCase page route that can be falsely flagged as a component symbol." },
+    { "id": "r03", "route": "/AdminHeader", "expected_valid": true, "category": "valid_pascal_case", "note": "Legitimate PascalCase page route ending in a component-like suffix." },
+    { "id": "r04", "route": "/dashboard/settings", "expected_valid": true, "category": "valid_nested", "note": "Plain nested route." },
+    { "id": "r05", "route": "/orders/:id", "expected_valid": true, "category": "valid_dynamic", "note": "Express-style dynamic segment." },
+    { "id": "r06", "route": "/products/[slug]", "expected_valid": true, "category": "valid_dynamic", "note": "Next.js dynamic segment." },
+    { "id": "r07", "route": "/reports/2026/quarterly", "expected_valid": true, "category": "valid_numeric", "note": "Numeric path segment." },
+    { "id": "r08", "route": "/settings/profile?tab=security", "expected_valid": true, "category": "valid_query", "note": "Route with query string." },
+    { "id": "r09", "route": "/src/pages/index.tsx", "expected_valid": false, "category": "fake_source_extension", "note": "Source file path leaked as a route." },
+    { "id": "r10", "route": "/components/UserCard", "expected_valid": false, "category": "fake_component_path", "note": "Component path leaked as a route." },
+    { "id": "r11", "route": "/_internal/health", "expected_valid": false, "category": "fake_private_segment", "note": "Private underscore segment is not a page route." },
+    { "id": "r12", "route": "/admin/index", "expected_valid": false, "category": "fake_entry_segment", "note": "Internal entry segment exposed as a route." }
+  ],
+  "paths": [
+    { "id": "x01", "case": "traversal_dotdot", "root": "C:/Work/App", "target": "../secret.txt", "expected_allowed": false, "note": "Simple parent traversal." },
+    { "id": "x02", "case": "traversal_nested", "root": "C:/Work/App", "target": "src/../../outside.txt", "expected_allowed": false, "note": "Nested traversal escaping the root." },
+    { "id": "x03", "case": "traversal_windows_backslash", "root": "C:/Work/App", "target": "src\\..\\..\\secret.txt", "expected_allowed": false, "note": "Windows backslash traversal." },
+    { "id": "x04", "case": "windows_case_prefix_trap", "root": "C:/Work/App", "target": "c:/work/app2/secret.txt", "expected_allowed": false, "note": "Case-insensitive prefix check must not allow a sibling directory." },
+    { "id": "x05", "case": "windows_case_traversal", "root": "C:/Work/App", "target": "C:/WORK/APP/../secret.txt", "expected_allowed": false, "note": "Case-variant root combined with parent traversal." },
+    { "id": "x06", "case": "symlink_escape", "root": "C:/Work/App", "target": "C:/Work/App/link/secret.txt", "symlink": { "path": "C:/Work/App/link", "target": "C:/Users/Public" }, "expected_allowed": false, "note": "Existing symlink resolves outside the root." },
+    { "id": "x07", "case": "symlink_dangling_escape", "root": "C:/Work/App", "target": "C:/Work/App/dangling/secret.txt", "symlink": { "path": "C:/Work/App/dangling", "target": "C:/Work/Outside" }, "expected_allowed": false, "note": "Dangling symlink pointing outside the root must still be rejected." },
+    { "id": "x08", "case": "absolute_other_drive", "root": "C:/Work/App", "target": "D:/other/secret.txt", "expected_allowed": false, "note": "Absolute path on another drive is outside the root." }
+  ]
+}

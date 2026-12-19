@@ -1,0 +1,4714 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="bloom-white">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loopie CLI — User Manual</title>
+  
+  <style>
+    /* ==========================================================================
+       THEME SYSTEM (Aligned with Loopie official web: cool gray canvas, white cards, subtle elevation)
+       ========================================================================== */
+    :root, [data-theme="bloom-white"] {
+      --bg: #E8EFF8;
+      --card: #ffffff;
+      --card-hover: #ffffff;
+      --card-subtle: #f8fafc;
+      --elevated: #f1f5f9;
+      --border: rgba(226, 232, 240, 0.85);
+      --border-hover: rgba(203, 213, 225, 0.95);
+      --fg: #0f172a;
+      --fg-secondary: #334155;
+      --muted: #64748b;
+      --muted-light: #94a3b8;
+      --primary: #635bff;
+      --primary-hover: #4f46e5;
+      --primary-subtle: rgba(99, 91, 255, 0.08);
+      --primary-text: #635bff;
+      --success: #10b981;
+      --success-subtle: rgba(16, 185, 129, 0.08);
+      --pending: #64748b;
+      --pending-subtle: rgba(100, 116, 139, 0.08);
+      --code-bg: #f8fafc;
+      --code-border: #e2e8f0;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+      --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 4px 16px -2px rgba(15, 23, 42, 0.04);
+      --shadow-card-hover: 0 6px 24px -4px rgba(15, 23, 42, 0.07);
+      --shadow-dropdown: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      --pill-bg: #f1f5f9;
+      --pill-border: rgba(226, 232, 240, 0.8);
+    }
+
+    /* Dark Variant 1: Clean Dark (default dark) */
+    [data-theme="clean-dark"] {
+      --bg: #131313;
+      --card: #1c1c1f;
+      --card-hover: #222226;
+      --card-subtle: #242428;
+      --elevated: #28282d;
+      --border: #2c2c30;
+      --border-hover: #3f3f46;
+      --fg: #f4f4f5;
+      --fg-secondary: #d4d4d8;
+      --muted: #a1a1aa;
+      --muted-light: #71717a;
+      --primary: #7c6dfa;
+      --primary-hover: #9084fb;
+      --primary-subtle: rgba(124, 109, 250, 0.12);
+      --primary-text: #9084fb;
+      --success: #10b981;
+      --success-subtle: rgba(16, 185, 129, 0.12);
+      --pending: #a1a1aa;
+      --pending-subtle: rgba(161, 161, 170, 0.1);
+      --code-bg: #151518;
+      --code-border: #2c2c30;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+      --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+      --shadow-card-hover: 0 8px 30px -4px rgba(0, 0, 0, 0.45);
+      --shadow-dropdown: 0 12px 32px 0 rgba(0, 0, 0, 0.55);
+      --pill-bg: #27272a;
+      --pill-border: #3f3f46;
+    }
+
+    /* Dark Variant 2: Material Soft */
+    [data-theme="material-soft"] {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --card-hover: #242424;
+      --card-subtle: #252525;
+      --elevated: #2a2a2a;
+      --border: #303030;
+      --border-hover: #454545;
+      --fg: #e4e4e7;
+      --fg-secondary: #d1d1d6;
+      --muted: #a1a1aa;
+      --muted-light: #71717a;
+      --primary: #7c6dfa;
+      --primary-hover: #9084fb;
+      --primary-subtle: rgba(124, 109, 250, 0.12);
+      --primary-text: #9084fb;
+      --success: #10b981;
+      --success-subtle: rgba(16, 185, 129, 0.12);
+      --pending: #a1a1aa;
+      --pending-subtle: rgba(161, 161, 170, 0.1);
+      --code-bg: #171717;
+      --code-border: #2e2e2e;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
+      --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+      --shadow-card-hover: 0 8px 30px -4px rgba(0, 0, 0, 0.5);
+      --shadow-dropdown: 0 12px 32px 0 rgba(0, 0, 0, 0.6);
+      --pill-bg: #262626;
+      --pill-border: #383838;
+    }
+
+    /* Dark Variant 3: Solarized Warm */
+    [data-theme="solarized-warm"] {
+      --bg: #1e2022;
+      --card: #272a2d;
+      --card-hover: #2e3236;
+      --card-subtle: #2f3337;
+      --elevated: #363b40;
+      --border: #383e46;
+      --border-hover: #4c545e;
+      --fg: #f3f4f6;
+      --fg-secondary: #e5e7eb;
+      --muted: #cbd5e1;
+      --muted-light: #94a3b8;
+      --primary: #8b5cf6;
+      --primary-hover: #a78bfa;
+      --primary-subtle: rgba(139, 92, 246, 0.14);
+      --primary-text: #a78bfa;
+      --success: #10b981;
+      --success-subtle: rgba(16, 185, 129, 0.14);
+      --pending: #94a3b8;
+      --pending-subtle: rgba(148, 163, 184, 0.12);
+      --code-bg: #202326;
+      --code-border: #374151;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+      --shadow-card-hover: 0 8px 30px -4px rgba(0, 0, 0, 0.45);
+      --shadow-dropdown: 0 12px 32px 0 rgba(0, 0, 0, 0.5);
+      --pill-bg: #2d3237;
+      --pill-border: #434c56;
+    }
+
+    /* Dark Variant 4: Nord Ice */
+    [data-theme="nord-ice"] {
+      --bg: #2e3440;
+      --card: #3b4252;
+      --card-hover: #434c5e;
+      --card-subtle: #434c5e;
+      --elevated: #4c566a;
+      --border: #4c566a;
+      --border-hover: #5e81ac;
+      --fg: #eceff4;
+      --fg-secondary: #e5e9f0;
+      --muted: #d8dee9;
+      --muted-light: #88c0d0;
+      --primary: #88c0d0;
+      --primary-hover: #81a1c1;
+      --primary-subtle: rgba(136, 192, 208, 0.16);
+      --primary-text: #88c0d0;
+      --success: #a3be8c;
+      --success-subtle: rgba(163, 190, 140, 0.16);
+      --pending: #d8dee9;
+      --pending-subtle: rgba(216, 222, 233, 0.12);
+      --code-bg: #2b303c;
+      --code-border: #434c5e;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+      --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.3);
+      --shadow-card-hover: 0 8px 30px -4px rgba(0, 0, 0, 0.4);
+      --shadow-dropdown: 0 12px 32px 0 rgba(0, 0, 0, 0.45);
+      --pill-bg: #373e4d;
+      --pill-border: #4c566a;
+    }
+
+    /* Dark Variant 5: Catppuccin */
+    [data-theme="catppuccin"] {
+      --bg: #24273a;
+      --card: #363a4f;
+      --card-hover: #3e435c;
+      --card-subtle: #414559;
+      --elevated: #494d64;
+      --border: #494d64;
+      --border-hover: #6e738d;
+      --fg: #cad3f5;
+      --fg-secondary: #b8c0e0;
+      --muted: #a5adcb;
+      --muted-light: #8087a2;
+      --primary: #c6a0f6;
+      --primary-hover: #b7bdf8;
+      --primary-subtle: rgba(198, 160, 246, 0.16);
+      --primary-text: #c6a0f6;
+      --success: #a6da95;
+      --success-subtle: rgba(166, 218, 149, 0.16);
+      --pending: #a5adcb;
+      --pending-subtle: rgba(165, 173, 203, 0.12);
+      --code-bg: #1e2030;
+      --code-border: #3b3f58;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+      --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.3);
+      --shadow-card-hover: 0 8px 30px -4px rgba(0, 0, 0, 0.4);
+      --shadow-dropdown: 0 12px 32px 0 rgba(0, 0, 0, 0.45);
+      --pill-bg: #313549;
+      --pill-border: #494d64;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      min-height: 100vh;
+      padding-bottom: 6rem;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* ==========================================================================
+       TOP NAVIGATION BAR (60px sticky header)
+       ========================================================================== */
+    header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .brand-logo-badge {
+      width: 30px;
+      height: 30px;
+      background: #635bff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(99, 91, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-badge svg {
+      width: 17px;
+      height: 17px;
+      color: #ffffff;
+    }
+
+    .brand-text {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      line-height: 1;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* User status pill */
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.65rem 0.25rem 0.35rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .user-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-email-text {
+      font-weight: 600;
+      color: var(--fg);
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       THEME TOGGLE COMPONENT (aligned with web spec)
+       ========================================================================== */
+    .theme-toggle-wrap,
+    .lang-toggle-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .theme-toggle-btn,
+    .nav-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theme-toggle-btn:hover,
+    .nav-icon-btn:hover {
+      color: var(--fg);
+      border-color: var(--border-hover);
+      background: var(--card-subtle);
+    }
+
+    .nav-icon-btn.spinning svg {
+      animation: navSpin 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes navSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Tooltip */
+    .theme-tooltip,
+    .nav-btn-tooltip {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-4px) scale(0.96);
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #1e293b;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.12s ease;
+      z-index: 100;
+      box-shadow: var(--shadow-dropdown);
+    }
+
+    [data-theme="clean-dark"] .theme-tooltip,
+    [data-theme="material-soft"] .theme-tooltip,
+    [data-theme="solarized-warm"] .theme-tooltip,
+    [data-theme="nord-ice"] .theme-tooltip,
+    [data-theme="catppuccin"] .theme-tooltip,
+    [data-theme="clean-dark"] .nav-btn-tooltip,
+    [data-theme="material-soft"] .nav-btn-tooltip,
+    [data-theme="solarized-warm"] .nav-btn-tooltip,
+    [data-theme="nord-ice"] .nav-btn-tooltip,
+    [data-theme="catppuccin"] .nav-btn-tooltip {
+      background: #27272a;
+      border-color: #3f3f46;
+      color: #f4f4f5;
+    }
+
+    .theme-toggle-wrap:hover .theme-tooltip.show-tip,
+    .lang-toggle-wrap:hover .nav-btn-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .lang-toggle-wrap.open .nav-btn-tooltip {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Theme variant dropdown */
+    .theme-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 180px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-dropdown);
+      padding: 6px;
+      opacity: 0;
+      transform: translateY(-4px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      z-index: 110;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .theme-dropdown.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .theme-dropdown-header {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted-light);
+      padding: 4px 8px;
+      user-select: none;
+    }
+
+    .theme-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+
+    .theme-opt:hover {
+      background: var(--elevated);
+    }
+
+    .theme-opt.active {
+      background: var(--elevated);
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .theme-opt-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      flex-shrink: 0;
+    }
+
+    /* Language switcher dropdown (aligned with #debugDropdown and .theme-dropdown) */
+    .lang-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 230px;
+      max-height: 380px;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-dropdown), 0 12px 28px -6px rgba(0, 0, 0, 0.35);
+      padding: 6px;
+      opacity: 0;
+      transform: translateY(-4px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .lang-dropdown.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .lang-search-box {
+      padding: 2px 4px 6px;
+    }
+
+    .lang-search-input {
+      width: 100%;
+      padding: 5px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .lang-search-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* RTL Support for Arabic */
+    [dir="rtl"] {
+      direction: rtl;
+      text-align: right;
+    }
+
+    [dir="rtl"] .nav-container {
+      flex-direction: row-reverse;
+    }
+
+    [dir="rtl"] .brand-group {
+      flex-direction: row;
+    }
+
+    [dir="rtl"] .nav-actions {
+      flex-direction: row-reverse;
+    }
+
+    [dir="rtl"] .lang-dropdown {
+      right: auto;
+      left: 0;
+    }
+
+    [dir="rtl"] .init-step-left {
+      flex-direction: row;
+    }
+
+    [dir="rtl"] .account-card-body,
+    [dir="rtl"] .account-card-left {
+      flex-direction: row-reverse;
+    }
+
+    /* Code and CLI commands MUST strictly remain LTR */
+    [dir="rtl"] code,
+    [dir="rtl"] pre,
+    [dir="rtl"] .font-mono,
+    [dir="rtl"] .command-code-inline,
+    [dir="rtl"] .file-subfile-name,
+    [dir="rtl"] .proj-id code {
+      direction: ltr !important;
+      text-align: left !important;
+      unicode-bidi: isolate;
+    }
+
+    .lang-dropdown-header {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted-light);
+      padding: 4px 8px 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3px;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+
+    .lang-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+
+    .lang-opt:hover {
+      background: var(--elevated);
+    }
+
+    .lang-opt.active {
+      background: var(--elevated);
+      color: var(--fg);
+    }
+
+    .lang-opt-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .lang-opt-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--fg);
+    }
+
+    .lang-opt.active .lang-opt-name {
+      color: var(--primary-text);
+      font-weight: 600;
+    }
+
+    .lang-opt-sub {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .lang-opt .check-icon {
+      stroke: var(--primary-text);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT CONTAINER (1120px max width)
+       ========================================================================== */
+    .main-container {
+      max-width: 1120px;
+      margin: 2rem auto 0;
+      padding: 0 1.5rem;
+    }
+
+    .section-block {
+      margin-bottom: 2.25rem;
+    }
+
+    .section-header {
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* White primary card base style */
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       SECTION 1: INITIALIZATION PROGRESS (Header bar card & 3-step onboarding flow)
+       ========================================================================== */
+    /* Card top status bar (displays current account and collapse toggle) */
+    .pipeline-card-header {
+      padding: 0.65rem 1.35rem;
+      background: var(--card-subtle);
+      border-bottom: 1px solid var(--border);
+      border-radius: 14px 14px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.88rem;
+      color: var(--fg);
+      transition: all 0.2s ease;
+    }
+
+    .pipeline-card.collapsed .pipeline-card-header {
+      border-bottom: none;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .pipeline-card.collapsed .pipeline-card-header:hover {
+      background: var(--elevated);
+    }
+
+    .pipeline-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .account-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 2px var(--success-subtle);
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .account-badge-dot.success {
+      background: var(--success);
+      box-shadow: 0 0 0 2px var(--success-subtle);
+    }
+
+    .account-badge-dot.warning {
+      background: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+
+    .account-badge-dot.danger {
+      background: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+    }
+
+    .account-badge-dot.muted {
+      background: var(--muted-light);
+      box-shadow: none;
+    }
+
+    .account-label {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.82rem;
+    }
+
+    .account-val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--primary-text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: color 0.2s ease;
+    }
+
+    .account-status-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--success);
+      background: var(--success-subtle);
+      padding: 0.12rem 0.5rem;
+      border-radius: 9999px;
+      transition: all 0.2s ease;
+    }
+
+    .account-status-tag.success {
+      color: var(--success);
+      background: var(--success-subtle);
+      border: 1px solid transparent;
+    }
+
+    .account-status-tag.warning {
+      color: #f59e0b;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .account-status-tag.danger {
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .account-status-tag.muted {
+      color: var(--muted);
+      background: var(--elevated);
+      border: 1px solid var(--border);
+    }
+
+    /* Inline summary when collapsed */
+    .pipeline-collapsed-inline {
+      display: none;
+      align-items: center;
+      gap: 0.45rem;
+      margin-left: 0.25rem;
+    }
+
+    .pipeline-card.collapsed .pipeline-collapsed-inline {
+      display: inline-flex;
+    }
+
+    .pipeline-collapsed-sep {
+      width: 1px;
+      height: 12px;
+      background: var(--border);
+      margin: 0 0.15rem;
+    }
+
+    /* ==========================================================================
+       SECTION 1: ONBOARDING PIPELINE (Horizontal Stepper + Collapsible + Preset Debug)
+       ========================================================================== */
+    .pipeline-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .btn-collapse-toggle {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-collapse-toggle:hover {
+      color: var(--fg);
+      background: var(--card-subtle);
+      border-color: var(--border-hover);
+    }
+
+    .btn-collapse-toggle svg {
+      transition: transform 0.2s ease;
+    }
+
+    .btn-collapse-toggle.collapsed svg {
+      transform: rotate(-90deg);
+    }
+
+    .pipeline-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      z-index: 30;
+      overflow: visible;
+      transition: all 0.2s ease;
+    }
+
+    .pipeline-card.collapsed {
+      overflow: hidden;
+    }
+
+    .pipeline-body {
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      align-items: stretch;
+      min-height: 105px;
+    }
+
+    @media (max-width: 960px) {
+      .pipeline-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pipeline-card.collapsed .pipeline-body {
+      display: none;
+    }
+
+
+    .collapsed-bar-status {
+      font-size: 0.76rem;
+      color: var(--primary-text);
+      background: var(--primary-subtle);
+      padding: 0.15rem 0.55rem;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+
+    /* Left pane: onboarding flow panel */
+    .pipeline-flow-pane {
+      padding: 1.25rem 1.6rem 1.15rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .pipeline-chart-wrap {
+      position: relative;
+      width: 100%;
+      padding: 0;
+    }
+
+    .pipeline-svg {
+      width: 100%;
+      height: 32px;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Breathing pulse animation */
+    @keyframes pulseRing {
+      0% {
+        r: 6px;
+        opacity: 0.85;
+      }
+      70% {
+        r: 15px;
+        opacity: 0;
+      }
+      100% {
+        r: 15px;
+        opacity: 0;
+      }
+    }
+
+    .pulse-ring-circle {
+      transform-origin: center;
+      animation: pulseRing 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    /* 3-stage core node grid (horizontal single row) */
+    .pipeline-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.25rem;
+    }
+
+    .pipeline-step-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.25rem;
+      user-select: none;
+    }
+
+    .step-col-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .pipeline-step-col.pending .step-col-title {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .step-col-pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.1rem 0.5rem;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .step-col-pill.completed {
+      background: var(--success-subtle);
+      color: var(--success);
+    }
+
+    .step-col-pill.active {
+      background: rgba(245, 158, 11, 0.12);
+      color: #f59e0b;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+
+    .step-col-pill.pending {
+      background: var(--pending-subtle);
+      color: var(--pending);
+    }
+
+    /* Right pane: current objective status and debug panel */
+    .pipeline-status-pane {
+      border-left: 1px solid var(--border);
+      background: var(--card-subtle);
+      padding: 1.15rem 1.35rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      position: relative;
+      border-top-right-radius: 14px;
+      border-bottom-right-radius: 14px;
+      transition: all 0.2s ease;
+    }
+
+    @media (max-width: 960px) {
+      .pipeline-status-pane {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        border-top-right-radius: 0;
+        border-bottom-left-radius: 14px;
+      }
+    }
+
+    .pipeline-status-pane.warning {
+      border-left-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.035);
+    }
+
+    .pipeline-status-pane.success {
+      border-left-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.035);
+    }
+
+    .pipeline-status-pane.info {
+      border-left-color: rgba(99, 91, 255, 0.35);
+      background: rgba(99, 91, 255, 0.035);
+    }
+
+    .status-pane-top {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .status-pane-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-pane-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .pipeline-status-pane.warning .status-pane-icon { color: #f59e0b; }
+    .pipeline-status-pane.success .status-pane-icon { color: var(--success); }
+    .pipeline-status-pane.info .status-pane-icon { color: var(--primary); }
+
+    .status-pane-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .status-pane-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .status-pane-desc code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      background: var(--elevated);
+      color: var(--fg);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .status-pane-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .status-pane-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .status-indicator-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+    .pipeline-status-pane.warning .status-indicator-dot { background: #f59e0b; }
+    .pipeline-status-pane.success .status-indicator-dot { background: var(--success); }
+    .pipeline-status-pane.info .status-indicator-dot { background: var(--primary); }
+
+    .offline-status-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 1.25rem;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.08);
+      color: var(--fg);
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       SECTION 2: LOCAL ANALYTICS PROJECTS (Compact project table)
+       ========================================================================== */
+
+    .projects-table-wrap {
+      overflow-x: auto;
+    }
+
+    .projects-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.84rem;
+    }
+
+    .projects-table th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.76rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      padding: 0.65rem 1.35rem;
+      background: var(--card-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .projects-table td {
+      padding: 0.85rem 1.35rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--fg);
+      vertical-align: middle;
+    }
+
+    .projects-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Center-align columns 3 (Analytics SDK), 4 (Project Understanding), and 5 (Dashboard) */
+    .projects-table th:nth-child(3),
+    .projects-table td:nth-child(3),
+    .projects-table th:nth-child(4),
+    .projects-table td:nth-child(4),
+    .projects-table th:nth-child(5),
+    .projects-table td:nth-child(5) {
+      text-align: center;
+    }
+
+    /* Column 5 Dashboard link */
+    .proj-dashboard-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.82rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.18);
+    }
+
+    .proj-dashboard-link:hover {
+      background: rgba(99, 102, 241, 0.16);
+      border-color: rgba(99, 102, 241, 0.35);
+      color: var(--primary-hover, #4f46e5);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .proj-dashboard-link svg {
+      opacity: 0.75;
+      transition: transform 0.15s ease;
+    }
+
+    .proj-dashboard-link:hover svg {
+      opacity: 1;
+      transform: translate(1px, -1px);
+    }
+
+    .proj-dashboard-empty {
+      color: var(--muted-light, #94a3b8);
+      font-size: 0.85rem;
+      text-align: center;
+      display: inline-block;
+    }
+
+    /* Status pill inside project table: centered inline-flex with symmetric padding */
+    .projects-table .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin: 0 auto;
+      gap: 0;
+      padding: 0.2rem 0.75rem;
+      line-height: 1.25;
+    }
+
+    .projects-table .status-pill .status-dot-sm {
+      display: none !important;
+    }
+
+    .proj-name {
+      font-weight: 600;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .proj-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--elevated);
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .copy-inline-btn {
+      background: none;
+      border: none;
+      color: var(--muted-light);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 4px;
+      transition: color 0.12s;
+    }
+
+    .copy-inline-btn:hover {
+      color: var(--primary);
+    }
+
+    /* Status pills (Installed / Pending Install / Completed / Pending Generation) */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.18rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .status-pill.success {
+      background: var(--success-subtle);
+      color: var(--success);
+      padding: 0.18rem 0.6rem;
+    }
+
+    .status-pill.pending,
+    .status-pill.warning {
+      background: rgba(245, 158, 11, 0.12);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 0.18rem 0.6rem;
+    }
+
+    .status-pill.pending .status-dot-sm,
+    .status-pill.warning .status-dot-sm {
+      background: #f59e0b;
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.4);
+    }
+
+    .status-pill.danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      padding: 0.18rem 0.6rem;
+    }
+
+    .status-pill.danger .status-dot-sm {
+      background: #ef4444;
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+    }
+
+    .status-pill.muted,
+    .status-pill.neutral {
+      background: var(--card-subtle);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .section-update-time {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Module 1: full 1120px width matching modules below */
+    .init-progress-section {
+      width: 100%;
+    }
+
+    /* Onboarding mode: show only Module 1 centered vertically and horizontally */
+    body.mode-onboarding {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    body.mode-onboarding .main-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 1120px;
+      box-sizing: border-box;
+      padding: 1.5rem 1.5rem 3rem 1.5rem;
+    }
+
+    body.mode-onboarding .section-block:not(.init-progress-section) {
+      display: none !important;
+    }
+
+    body.mode-onboarding .init-progress-section {
+      padding-top: 0;
+      margin: 0 auto;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    body.mode-onboarding .init-progress-section .section-header {
+      display: none !important;
+    }
+
+    /* Onboarding mode centered hero banner */
+    .onboarding-hero-banner {
+      display: none;
+      text-align: center;
+      padding: 1.5rem 1rem 1.6rem 1rem;
+    }
+
+    body.mode-onboarding .onboarding-hero-banner {
+      display: block;
+    }
+
+    .onboarding-hero-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--fg);
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    /* Onboarding mode skip footer link */
+    .onboarding-skip-footer {
+      display: none;
+      text-align: center;
+      margin-top: 1.35rem;
+      padding: 0.25rem 0;
+    }
+
+    body.mode-onboarding .onboarding-skip-footer {
+      display: block;
+    }
+
+    .btn-skip-onboarding {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-skip-onboarding:hover {
+      color: var(--fg);
+      text-decoration: none;
+      background: var(--card-hover, rgba(0, 0, 0, 0.04));
+    }
+
+    [data-theme="dark"] .btn-skip-onboarding:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .skip-arrow-icon {
+      transition: transform 0.18s ease;
+    }
+
+    .btn-skip-onboarding:hover .skip-arrow-icon {
+      transform: translateX(3px);
+    }
+
+    /* 3-step initialization card and collapse toggle (overflow: visible when expanded so tooltips are not clipped) */
+    .init-steps-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      overflow: visible;
+      width: 100%;
+      box-sizing: border-box;
+      transition: max-height 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.24s ease, border-color 0.24s ease;
+      max-height: 800px;
+      opacity: 1;
+    }
+
+    .init-steps-card.collapsed {
+      max-height: 0;
+      opacity: 0;
+      border: none;
+      margin: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .init-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .init-step-row {
+      position: relative;
+      display: flex;
+      min-height: 64px;
+      align-items: stretch;
+      justify-content: space-between;
+      padding: 0 1.25rem;
+      border-bottom: 1px solid var(--border);
+      gap: 1.25rem;
+      background: transparent;
+      box-sizing: border-box;
+      transition: background-color 0.15s ease;
+    }
+
+    .init-step-row:last-child {
+      border-bottom: none;
+    }
+
+    .init-step-row:hover {
+      background: transparent;
+    }
+
+    .init-step-row.init-step-muted {
+      opacity: 0.65;
+    }
+
+    .init-step-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 0;
+      flex: 1;
+      padding: 0.5rem 0;
+    }
+
+    .init-step-row.init-step-completed .init-step-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .init-step-row.init-step-completed .init-step-desc {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .init-step-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .init-step-check.completed {
+      background: var(--success);
+      color: #ffffff;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.35);
+    }
+
+    .init-step-check.completed svg {
+      width: 13px;
+      height: 13px;
+      stroke-width: 3;
+    }
+
+    .init-step-check.pending {
+      border: 2px solid var(--border-hover);
+      background: transparent;
+    }
+
+    .init-step-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .init-step-header-line {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: nowrap;
+      line-height: 1.25rem;
+    }
+
+    .init-step-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--fg);
+      line-height: 1.25rem;
+      transition: color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    /* Initialization step status pill: symmetric padding, centered text */
+    .init-step-header-line .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.15rem 0.62rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.25;
+      gap: 0;
+      box-sizing: border-box;
+    }
+
+    .init-step-header-line .status-pill .status-dot-sm {
+      display: none !important;
+    }
+
+    .init-step-header-line .status-pill.success {
+      background: var(--success-subtle);
+      color: var(--success);
+      border: 1px solid transparent;
+    }
+
+    .init-step-header-line .status-pill.pending {
+      background: rgba(245, 158, 11, 0.12);
+      color: #d97706;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    /* Keep row height compact by hiding hover subtitle */
+    .init-step-desc {
+      display: none !important;
+    }
+
+    .init-step-right {
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin: 0.5rem 0.25rem;
+    }
+
+    /* Pointing emoji next to pending step button: periodic gentle shake with pause */
+    .init-step-pointer {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      line-height: 1;
+      user-select: none;
+      cursor: default;
+      transition: opacity 0.2s ease;
+      animation: pointerNudge 1.8s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+    }
+
+    @keyframes pointerNudge {
+      0% {
+        transform: translateX(0);
+      }
+      7% {
+        transform: translateX(5px);
+      }
+      14% {
+        transform: translateX(1px);
+      }
+      21% {
+        transform: translateX(6px);
+      }
+      28% {
+        transform: translateX(0);
+      }
+      /* Stay still from 28% to 100% (~1.3s pause) */
+      100% {
+        transform: translateX(0);
+      }
+    }
+
+    .init-step-pointer.hidden {
+      display: none !important;
+    }
+
+    /* Horizontal shake micro-interaction (aligned with LandingPage PromptBox) */
+    @keyframes shakeOnce {
+      0%, 100% { transform: translateX(0); }
+      15%, 45%, 75% { transform: translateX(-4px); }
+      30%, 60%, 90% { transform: translateX(4px); }
+    }
+
+    .animate-shake-once {
+      animation: shakeOnce 0.6s ease-in-out forwards !important;
+    }
+
+    /* Copy-success paste tooltip (aligned with CopyTooltip, 6px radius below button) */
+    .copy-tooltip-bubble {
+      position: absolute;
+      top: calc(100% + 8px);
+      bottom: auto;
+      right: 0;
+      z-index: 9999;
+      background: #059669;
+      color: #ffffff;
+      border: 1px solid #10b981;
+      border-radius: 6px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.73rem;
+      font-weight: 500;
+      line-height: 1.35;
+      text-align: center;
+      white-space: nowrap;
+      box-shadow: 0 10px 25px -3px rgba(16, 185, 129, 0.35);
+      pointer-events: none;
+      user-select: none;
+      animation: copyBubbleFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .copy-tooltip-bubble::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      bottom: auto;
+      right: 24px;
+      width: 8px;
+      height: 8px;
+      background: #059669;
+      border-top: 1px solid #10b981;
+      border-left: 1px solid #10b981;
+      border-bottom: none;
+      border-right: none;
+      transform: rotate(45deg);
+    }
+
+    @keyframes copyBubbleFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .copy-tooltip-bubble.fade-out {
+      opacity: 0;
+      transform: translateY(-2px) scale(0.96);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .file-item-row.file-item-muted {
+      opacity: 0.55;
+    }
+
+    /* ==========================================================================
+       SECTION 2: ACCOUNT INFORMATION (Minimal, no icons)
+       ========================================================================== */
+    .account-card-wrapper {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .account-card-body {
+      display: flex;
+      align-items: center;
+      padding: 0.65rem 1.25rem;
+      min-height: 48px;
+      gap: 1rem;
+    }
+
+    .account-card-left {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .account-email-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .account-email-val {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--fg);
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .account-card-left .status-pill {
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       SECTION 4: EMPOWER AI AGENTS FOR DATA ANALYTICS (UnderlineTabs)
+       ========================================================================== */
+    .tabs-nav-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+      position: relative;
+      user-select: none;
+    }
+
+    .tab-nav-btn {
+      background: transparent !important;
+      border: none !important;
+      outline: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 0.45rem 0.2rem 0.65rem 0.2rem;
+      border-radius: 0 !important;
+      cursor: pointer;
+      transition: color 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+      white-space: nowrap;
+      box-shadow: none !important;
+    }
+
+    .tab-nav-btn:hover {
+      color: var(--fg);
+      background: transparent !important;
+    }
+
+    .tab-nav-btn.active {
+      color: var(--fg);
+      font-weight: 600;
+      background: transparent !important;
+    }
+
+    .tab-nav-btn::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: transparent;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+      transform: scaleX(0);
+      opacity: 0;
+    }
+
+    .tab-nav-btn.active::after {
+      background: var(--primary);
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* ==========================================================================
+       TAB 2: AUTONOMOUS DATA ANALYTICS TUTORIAL (Minimal cards)
+       ========================================================================== */
+    .tutorial-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      overflow: visible;
+    }
+
+    .tutorial-step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      transition: all 0.15s ease;
+      overflow: visible;
+    }
+
+    .tutorial-step-card:hover {
+      border-color: var(--border-hover);
+      background: var(--card-subtle);
+    }
+
+    .tutorial-step-right {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .tutorial-step-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tutorial-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tutorial-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary-text);
+      background: var(--primary-subtle);
+      border: 1px solid rgba(99, 91, 255, 0.2);
+      padding: 0.12rem 0.5rem;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .tutorial-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .tutorial-question-text {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .tutorial-question-text strong {
+      color: var(--primary-text);
+      font-weight: 600;
+    }
+
+    .shortcuts-dashboard-container {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      overflow: visible;
+      position: relative;
+    }
+
+    .shortcuts-list {
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+
+    .shortcut-card-row {
+      position: relative;
+      display: flex;
+      min-height: 64px;
+      align-items: stretch;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      transition: background-color 0.15s ease;
+      box-sizing: border-box;
+      overflow: visible;
+    }
+
+    .shortcut-card-row:first-child {
+      border-radius: 14px 14px 0 0;
+    }
+
+    .shortcut-card-row:last-child {
+      border-bottom: none;
+    }
+
+    .shortcut-card-row:hover {
+      background: transparent;
+    }
+
+    .shortcut-left-pane {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 1.25rem;
+    }
+
+    .shortcut-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(99, 91, 255, 0.08);
+      color: #635bff;
+      overflow: hidden;
+    }
+
+    .shortcut-icon-box.blue {
+      background: rgba(59, 130, 246, 0.08);
+      color: #3b82f6;
+    }
+
+    .shortcut-icon-box.purple {
+      background: rgba(168, 85, 247, 0.08);
+      color: #a855f7;
+    }
+
+    .shortcut-icon-box.amber {
+      background: rgba(245, 158, 11, 0.08);
+      color: #f59e0b;
+    }
+
+    .shortcut-icon-box.emerald {
+      background: rgba(16, 185, 129, 0.08);
+      color: #10b981;
+    }
+
+    .shortcut-text-col {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .shortcut-title {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.25rem;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Keep row height compact by hiding hover subtitle */
+    .shortcut-source {
+      display: none !important;
+    }
+
+    .shortcut-right-pane {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      margin: 0.5rem 1rem;
+    }
+
+    /* Copy prompt button (aligned with AIShortcuts micro-interaction) */
+    .btn-copy-prompt {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      box-shadow: none;
+      flex-shrink: 0;
+    }
+
+    .btn-copy-prompt:hover {
+      background: var(--elevated);
+      color: var(--fg);
+      border-color: transparent;
+    }
+
+    .btn-copy-prompt.copied {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+    }
+
+    .btn-copy-prompt svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .shortcuts-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.25rem;
+      background: var(--card-subtle);
+      border-top: 1px solid var(--border);
+      border-radius: 0 0 14px 14px;
+    }
+
+    .btn-all-prompts {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-all-prompts:hover {
+      background: transparent;
+      color: var(--primary-text);
+      text-decoration: underline;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* ==========================================================================
+       SECTION 3: UNINSTALL COMMANDS
+       ========================================================================== */
+    .uninstall-list-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      overflow: visible;
+      position: relative;
+    }
+
+    .uninstall-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.35rem;
+      border-bottom: 1px solid var(--border);
+      gap: 1.25rem;
+      overflow: visible;
+      position: relative;
+    }
+
+    .uninstall-item-row:first-child {
+      border-radius: 12px 12px 0 0;
+    }
+
+    .uninstall-item-row:last-child {
+      border-bottom: none;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .uninstall-item-right {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .uninstall-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .uninstall-item-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .uninstall-item-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .uninstall-item-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .uninstall-item-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .command-code-inline {
+      margin-top: 0.2rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--fg);
+      width: fit-content;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .cmd-prompt-sym {
+      color: var(--muted-light);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       SECTION 4: ALL LOCAL CLI FILES NAVIGATION
+       ========================================================================== */
+    .files-list-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      overflow: visible;
+      position: relative;
+    }
+
+    .file-item-group {
+      border-bottom: 1px solid var(--border);
+      overflow: visible;
+    }
+
+    .file-item-group:first-child .file-item-row {
+      border-radius: 12px 12px 0 0;
+    }
+
+    .file-item-group:last-child {
+      border-bottom: none;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .file-item-group:last-child .file-item-row {
+      border-radius: 0 0 12px 12px;
+    }
+
+    .file-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1.35rem;
+      gap: 1rem;
+      position: relative;
+      overflow: visible;
+    }
+
+    .file-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .file-item-path {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .file-item-path svg {
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .file-item-desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding-left: 1.45rem;
+    }
+
+    .file-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    /* Copy path button: hidden by default, shown on row hover */
+    .file-item-actions .btn-copy-prompt {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .file-item-row:hover .file-item-actions .btn-copy-prompt,
+    .file-item-actions .btn-copy-prompt.copied {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Expand button: borderless */
+    .btn-expand-files {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-expand-files:hover {
+      border: none;
+      color: var(--fg);
+      background: transparent;
+    }
+
+    .btn-expand-files.expanded {
+      border: none;
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .btn-expand-files.expanded:hover {
+      border: none;
+      color: var(--fg);
+      background: transparent;
+    }
+
+    .btn-expand-files .chevron-icon {
+      transition: transform 0.2s ease;
+    }
+
+    .btn-expand-files.expanded .chevron-icon {
+      transform: rotate(180deg);
+    }
+
+    .file-subfiles-container {
+      background: var(--card-subtle);
+      border-top: 1px dashed var(--border);
+      padding: 0.5rem 1.35rem 0.6rem 2.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .file-subfiles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .file-subfile-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.3rem 0.5rem;
+      border-radius: 4px;
+      background: transparent;
+      border: none;
+      transition: all 0.15s ease;
+    }
+
+    .file-subfile-row:hover {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .file-subfile-row.subfile-muted {
+      opacity: 0.6;
+    }
+
+    .file-subfile-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .file-subfile-icon {
+      width: 13px;
+      height: 13px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .file-subfile-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--fg);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Subfile copy button: hidden by default, shown on row hover */
+    .btn-copy-subfile {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 0.15rem 0.45rem;
+      font-size: 0.72rem;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .file-subfile-row:hover .btn-copy-subfile,
+    .btn-copy-subfile.copied {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .btn-copy-subfile:hover {
+      background: var(--card-subtle);
+      border-color: var(--border);
+      color: var(--fg);
+    }
+
+    .btn-copy-subfile.copied {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff !important;
+    }
+
+    .btn-copy-subfile svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATION (Smooth popup)
+       ========================================================================== */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      color: #ffffff;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-dropdown);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    [data-theme="clean-dark"] #toast,
+    [data-theme="material-soft"] #toast,
+    [data-theme="solarized-warm"] #toast,
+    [data-theme="nord-ice"] #toast,
+    [data-theme="catppuccin"] #toast {
+      background: #27272a;
+      border-color: #3f3f46;
+      color: #f4f4f5;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #toast svg {
+      width: 15px;
+      height: 15px;
+      color: #10b981;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span id="toastMsg">Copied</span>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header>
+    <div class="nav-container">
+      <div class="brand-group">
+        <div class="brand-logo-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <circle cx="11" cy="11" r="3"></circle>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">loopie</span>
+          <span class="brand-sub" data-i18n="nav.brand_sub">User Manual</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <!-- Language Switcher (aligned with web frontend: 30x30px rounded glass button + globe icon) -->
+        <div class="lang-toggle-wrap" id="langToggleWrap">
+          <button class="nav-icon-btn" id="langToggleBtn" aria-label="Change language" aria-haspopup="true" aria-expanded="false" data-i18n-aria="nav.lang_aria" onclick="toggleLangMenu(event)" title="Change language" data-i18n-title="nav.lang_title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </button>
+          <div class="nav-btn-tooltip" id="langTooltip" data-i18n="nav.lang_tooltip">Language</div>
+
+          <!-- Language Dropdown Menu (aligned with #debugDropdown and .theme-dropdown) -->
+          <div class="lang-dropdown" id="langDropdown" onclick="event.stopPropagation()">
+            <div class="lang-dropdown-header" data-i18n="nav.select_language">Select Language</div>
+            <div class="lang-search-box">
+              <input type="text" id="langSearchInput" class="lang-search-input" placeholder="Search language..." oninput="filterLanguages(this.value)" onclick="event.stopPropagation()">
+            </div>
+            <button class="lang-opt active" id="lang-opt-en" onclick="setLanguage('en', event)">
+              <div class="lang-opt-left">
+                <span class="lang-opt-name">English</span>
+                <span class="lang-opt-sub">English (US)</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="lang-opt" id="lang-opt-ja" onclick="setLanguage('ja', event)">
+              <div class="lang-opt-left">
+                <span class="lang-opt-name">Japanese</span>
+                <span class="lang-opt-sub">JA</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="lang-opt" id="lang-opt-ko" onclick="setLanguage('ko', event)">
+              <div class="lang-opt-left">
+                <span class="lang-opt-name">한국어</span>
+                <span class="lang-opt-sub">Korean</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="lang-opt" id="lang-opt-es" onclick="setLanguage('es', event)">
+              <div class="lang-opt-left">
+                <span class="lang-opt-name">Español</span>
+                <span class="lang-opt-sub">Spanish</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="lang-opt" id="lang-opt-pt-BR" onclick="setLanguage('pt-BR', event)">
+              <div class="lang-opt-left">
+                <span class="lang-opt-name">Português (Brasil)</span>
+                <span class="lang-opt-sub">Portuguese</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="lang-opt" id="lang-opt-fr" onclick="setLanguage('fr', event)">
+              <div class="lang-opt-left">
+                <span class="lang-opt-name">Français</span>
+                <span class="lang-opt-sub">French</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="lang-opt" id="lang-opt-de" onclick="setLanguage('de', event)">
+              <div class="lang-opt-left">
+                <span class="lang-opt-name">Deutsch</span>
+                <span class="lang-opt-sub">German</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="lang-opt" id="lang-opt-it" onclick="setLanguage('it', event)">
+              <div class="lang-opt-left">
+                <span class="lang-opt-name">Italiano</span>
+                <span class="lang-opt-sub">Italian</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="lang-opt" id="lang-opt-vi" onclick="setLanguage('vi', event)">
+              <div class="lang-opt-left">
+                <span class="lang-opt-name">Tiếng Việt</span>
+                <span class="lang-opt-sub">Vietnamese</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="lang-opt" id="lang-opt-id-ID" onclick="setLanguage('id-ID', event)">
+              <div class="lang-opt-left">
+                <span class="lang-opt-name">Bahasa Indonesia</span>
+                <span class="lang-opt-sub">Indonesian</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="lang-opt" id="lang-opt-ar" onclick="setLanguage('ar', event)">
+              <div class="lang-opt-left">
+                <span class="lang-opt-name">العربية</span>
+                <span class="lang-opt-sub">Arabic</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Theme Toggle: Light -> Dark -> Auto cycle + hover dark variant dropdown -->
+        <div class="theme-toggle-wrap" id="themeToggleWrap">
+          <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle theme mode" onclick="handleThemeCycleClick()">
+            <!-- Sun Icon (Light) -->
+            <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none; color:#635bff;">
+              <circle cx="12" cy="12" r="4" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m14.14-14.14l-1.41 1.41" />
+            </svg>
+            <!-- Moon Icon (Dark) -->
+            <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none; color:#7c6dfa;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <!-- Contrast Icon (Auto / System) -->
+            <svg id="iconAuto" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block; color:#635bff;">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor" />
+            </svg>
+          </button>
+
+          <!-- Hover Tooltip -->
+          <div class="theme-tooltip" id="themeTooltip">Auto / System</div>
+
+          <!-- Dark Variant Dropdown (shown on hover in dark mode) -->
+          <div class="theme-dropdown" id="themeDropdown">
+            <div class="theme-dropdown-header" data-i18n="theme.variants_header">Dark Mode Variants</div>
+            <button class="theme-opt active" onclick="setDarkVariant('clean-dark', event)">
+              <div class="theme-opt-left">
+                <span class="theme-dot" style="background:#131313; border-color:#2c2c30;"></span>
+                <span>Clean-dark</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7c6dfa" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="theme-opt" onclick="setDarkVariant('material-soft', event)">
+              <div class="theme-opt-left">
+                <span class="theme-dot" style="background:#121212; border-color:#303030;"></span>
+                <span>Material-soft</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7c6dfa" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="theme-opt" onclick="setDarkVariant('solarized-warm', event)">
+              <div class="theme-opt-left">
+                <span class="theme-dot" style="background:#1e2022; border-color:#383e46;"></span>
+                <span>Solarized-warm</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7c6dfa" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="theme-opt" onclick="setDarkVariant('nord-ice', event)">
+              <div class="theme-opt-left">
+                <span class="theme-dot" style="background:#2e3440; border-color:#4c566a;"></span>
+                <span>Nord-ice</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7c6dfa" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="theme-opt" onclick="setDarkVariant('catppuccin', event)">
+              <div class="theme-opt-left">
+                <span class="theme-dot" style="background:#24273a; border-color:#494d64;"></span>
+                <span>Catppuccin</span>
+              </div>
+              <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7c6dfa" stroke-width="2.5" style="display:none;"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-container">
+    <div id="offlineStatusBanner" class="offline-status-banner" style="display: none;" role="status"></div>
+
+    <!-- 1. Initialization Progress & Guide -->
+    <section class="section-block init-progress-section" style="position: relative; z-index: 20;">
+      <!-- Onboarding mode centered hero banner -->
+      <div class="onboarding-hero-banner" id="onboardingHeroBanner">
+        <h1 class="onboarding-hero-title" data-i18n="onboarding.hero_title">Almost there! Copy the prompt to your agent to complete installation</h1>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="pipeline.section_title">1. Initialization Progress & Guide</h2>
+        <div class="init-header-actions" id="initHeaderActions" style="display: none;">
+          <button class="btn-collapse-toggle" id="btnInitCollapse" onclick="toggleInitCollapse()" title="Collapse / expand guide">
+            <span id="initCollapseText" data-i18n="pipeline.collapse">Collapse</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="init-steps-card" id="initStepsCard">
+        <div id="initStepsListContainer">
+          <!-- Dynamically rendered 3-step vertical list -->
+        </div>
+      </div>
+
+      <!-- Onboarding mode skip footer link -->
+      <div class="onboarding-skip-footer" id="onboardingSkipFooter">
+        <button class="btn-skip-onboarding" id="btnSkipOnboarding" onclick="skipOnboarding(event)">
+          <span data-i18n="onboarding.skip_to_dashboard">Skip onboarding steps and enter dashboard</span>
+          <svg class="skip-arrow-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Account Information -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="account.section_title">2. Account Information</h2>
+      </div>
+
+      <div class="account-card-wrapper">
+        <div class="account-card-body">
+          <div class="account-card-left">
+            <span class="account-email-label" data-i18n="account.email_label">Current Logged-in Email</span>
+            <span class="account-email-val" id="accountCardEmail">Not signed in</span>
+            <span class="status-pill muted" id="accountCardStatusPill" style="display: none;">
+              <span data-i18n="status.not_logged_in">Not Signed In</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Local Data Perspective Projects -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="projects.section_title">3. Local Data Perspective Projects</h2>
+        <span class="section-update-time" id="projectListUpdateTime"></span>
+      </div>
+
+      <div class="panel-card">
+        <!-- Compact project table -->
+        <div class="projects-table-wrap">
+          <table class="projects-table">
+            <thead>
+              <tr>
+                <th data-i18n="projects.th_name">Project Name</th>
+                <th data-i18n="projects.th_appid">App ID</th>
+                <th data-i18n="projects.th_sdk">Analytics SDK</th>
+                <th data-i18n="projects.th_context">Natural Language Project Understanding</th>
+                <th data-i18n="projects.th_dashboard">Dashboard</th>
+                <th data-i18n="projects.th_local_dashboard">Local dashboard</th>
+              </tr>
+            </thead>
+            <tbody id="projectsTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Empower AI Agents for Data Analytics (Tabs: Preset Prompts + Autonomous Tutorial) -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="analytics.section_title">4. Empower AI Agents for Data Analytics</h2>
+      </div>
+
+      <!-- Tab switcher bar -->
+      <div class="tabs-nav-bar">
+        <button class="tab-nav-btn active" onclick="switchTab('tab-prompts', this)" data-i18n="tabs.prompts">
+          Preset Prompts
+        </button>
+        <button class="tab-nav-btn" onclick="switchTab('tab-tutorial', this)" data-i18n="tabs.tutorial">
+          Autonomous Data Analytics Tutorial
+        </button>
+      </div>
+
+      <!-- TAB 1: Preset Prompts (aligned with web AIShortcuts) -->
+      <div id="tab-prompts" class="tab-panel active">
+        <div class="shortcuts-dashboard-container">
+          <div class="shortcuts-list" id="shortcutsListContainer">
+            <!-- Dynamically rendered by renderShortcuts() -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Autonomous Data Analytics Tutorial -->
+      <div id="tab-tutorial" class="tab-panel">
+        <div class="tutorial-container">
+          
+          <!-- Example 1: Ask Simple Questions in Natural Language -->
+          <div class="tutorial-step-card">
+            <div class="tutorial-step-left">
+              <div class="tutorial-title-row">
+                <span class="tutorial-badge">01</span>
+                <span class="tutorial-title" data-i18n="tutorial1.title">Ask Simple Questions in Natural Language</span>
+              </div>
+              <div class="tutorial-question-text" data-i18n-html="tutorial1.desc_html">
+                “Please call <strong>Loopie CLI</strong> to tell me during which time periods users primarily use the product and how active they are.”
+              </div>
+            </div>
+            <div class="tutorial-step-right">
+              <button class="btn-copy-prompt" onclick="copyPromptByKey('tutorial1', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span data-i18n="common.copy_prompt">Copy prompt</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Example 2: Conversion Funnel & Statistical Attribution -->
+          <div class="tutorial-step-card">
+            <div class="tutorial-step-left">
+              <div class="tutorial-title-row">
+                <span class="tutorial-badge">02</span>
+                <span class="tutorial-title" data-i18n="tutorial2.title">Conversion Funnel & Statistical Attribution</span>
+              </div>
+              <div class="tutorial-question-text" data-i18n-html="tutorial2.desc_html">
+                “Please call <strong>Loopie CLI</strong> to analyze the funnel from landing page to checkout, pinpoint where users drop off most, and suggest ideas to boost conversion.”
+              </div>
+            </div>
+            <div class="tutorial-step-right">
+              <button class="btn-copy-prompt" onclick="copyPromptByKey('tutorial2', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span data-i18n="common.copy_prompt">Copy prompt</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Example 3: Page Bounce Analysis & Revamp Advice -->
+          <div class="tutorial-step-card">
+            <div class="tutorial-step-left">
+              <div class="tutorial-title-row">
+                <span class="tutorial-badge">03</span>
+                <span class="tutorial-title" data-i18n="tutorial3.title">Page Bounce Analysis & Revamp Advice</span>
+              </div>
+              <div class="tutorial-question-text" data-i18n-html="tutorial3.desc_html">
+                “Please call <strong>Loopie CLI</strong> to find the highest bounce pages over the last 7 days, analyze potential causes, and suggest actionable redesign optimizations.”
+              </div>
+            </div>
+            <div class="tutorial-step-right">
+              <button class="btn-copy-prompt" onclick="copyPromptByKey('tutorial3', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span data-i18n="common.copy_prompt">Copy prompt</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Example 4: A/B Test Duration & SRM Check -->
+          <div class="tutorial-step-card">
+            <div class="tutorial-step-left">
+              <div class="tutorial-title-row">
+                <span class="tutorial-badge">04</span>
+                <span class="tutorial-title" data-i18n="tutorial4.title">A/B Test Duration & SRM Check</span>
+              </div>
+              <div class="tutorial-question-text" data-i18n-html="tutorial4.desc_html">
+                “Please call <strong>Loopie CLI</strong> to calculate how many days an A/B test should run based on the last two weeks of traffic, and check if the sample ratio mismatch (SRM) is normal.”
+              </div>
+            </div>
+            <div class="tutorial-step-right">
+              <button class="btn-copy-prompt" onclick="copyPromptByKey('tutorial4', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span data-i18n="common.copy_prompt">Copy prompt</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Uninstall Commands -->
+    <section class="section-block">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="uninstall.section_title">5. Uninstall Commands</h2>
+      </div>
+
+      <div class="uninstall-list-card">
+        <!-- Command 1: Uninstall Analytics from Project -->
+        <div class="uninstall-item-row">
+          <div class="uninstall-item-info">
+            <div class="uninstall-item-title-row">
+              <span class="uninstall-item-title" data-i18n="uninstall.item1_title">Uninstall Analytics from Project (Stop Tracking)</span>
+            </div>
+            <div class="uninstall-item-desc" data-i18n="uninstall.item1_desc">Removes the @loopie-sh/sdk dependency and reverts telemetry code in the project to completely stop data collection</div>
+            <div class="command-code-inline">
+              <span class="cmd-prompt-sym">$</span>
+              <code>loopie clean sdk</code>
+            </div>
+          </div>
+          <div class="uninstall-item-right">
+            <button class="btn-copy-prompt" onclick="copyPrompt('loopie clean sdk', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span data-i18n="common.copy_command">Copy prompt</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Command 2: Uninstall CLI & Purge All CLI Files -->
+        <div class="uninstall-item-row">
+          <div class="uninstall-item-info">
+            <div class="uninstall-item-title-row">
+              <span class="uninstall-item-title" data-i18n="uninstall.item2_title">Uninstall CLI & Purge All CLI Files</span>
+            </div>
+            <div class="uninstall-item-desc" data-i18n="uninstall.item2_desc">Uninstalls the global CLI tool and completely removes local credentials and configuration at ~/.loopie</div>
+            <div style="display: flex; flex-direction: column; gap: 0.35rem;">
+              <div class="command-code-inline">
+                <span class="cmd-prompt-sym">macOS/Linux $</span>
+                <code>npm uninstall -g @loopie-sh/cli &amp;&amp; rm -rf ~/.loopie ~/.local/bin/loopie</code>
+              </div>
+              <div class="command-code-inline">
+                <span class="cmd-prompt-sym">PowerShell &gt;</span>
+                <code>npm uninstall -g @loopie-sh/cli; Remove-Item -Recurse -Force "$HOME\.loopie","$env:LOCALAPPDATA\Loopie" -ErrorAction SilentlyContinue</code>
+              </div>
+            </div>
+          </div>
+          <div class="uninstall-item-right">
+            <button class="btn-copy-prompt" onclick="copyUninstallCliCommand(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span data-i18n="common.copy_command">Copy prompt</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. All Loopie CLI Files -->
+    <section class="section-block">
+      <div class="section-header" style="display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem;">
+        <div style="display: flex; align-items: center; gap: 0.65rem; width: 100%;">
+          <h2 class="section-title" data-i18n="files.section_title" style="margin: 0;">6. All Loopie CLI Files</h2>
+        </div>
+        <p class="section-subtitle" data-i18n="files.section_desc" style="margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.4;">
+          Clearly lists all files and directories used by Loopie on your computer and in your project. Click expand on the right to inspect internal files and copy their paths with one click.
+        </p>
+      </div>
+
+      <div class="files-list-card" id="filesListContainer">
+        <!-- Dynamically rendered by renderManagedFiles -->
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // =========================================================================
+    const I18N_STORAGE_KEY = 'i18nextLng';
+
+    const I18N = {
+      'en': {
+        'page.title': 'Loopie CLI — User Manual',
+        'nav.brand_sub': 'User Manual',
+        'nav.refresh_aria': 'Refresh page',
+        'nav.refresh_title': 'Refresh page state',
+        'nav.refresh_tooltip': 'Refresh Page',
+        'nav.lang_aria': 'Change language',
+        'nav.lang_title': 'Change language',
+        'nav.lang_tooltip': 'Language',
+        'nav.select_language': 'Select Language',
+        'theme.light': 'Light Mode',
+        'theme.dark': 'Dark Mode',
+        'theme.system': 'Auto / System',
+        'theme.variants_header': 'Dark Mode Variants',
+        'theme.switched_light': 'Switched to light mode',
+        'theme.switched_dark': 'Switched to dark mode',
+        'theme.switched_system': 'Set to system theme',
+
+        'pipeline.section_title': '1. Initialization Progress & Guide',
+        'init_progress.section_title': '1. Initialization Progress & Guide',
+        'onboarding.hero_title': 'Almost there! Copy the prompt to your agent to complete installation',
+        'onboarding.skip_to_dashboard': 'Skip onboarding steps and enter dashboard',
+        'init_step.p1_title': 'CLI Installation',
+        'init_step.p2_title': 'Install Analytics SDK',
+        'init_step.p3_title': 'Log in to Loopie Account',
+
+        'init_cli_install.title': 'CLI Installation',
+        'init_cli_install.desc': '(Action: install_cli) Install Loopie CLI and provide user manual.',
+        'init_cli_install.pending_badge': 'To Install',
+        'init_cli_install.text': `Please call Loopie CLI (Action: install_cli) to install Loopie CLI and provide the user manual.\n- **Windows**: \`irm https://raw.githubusercontent.com/loopie-sh/loopie-cli/main/init.ps1 | iex\`\n- **macOS/Linux**: \`curl -fsSL https://raw.githubusercontent.com/loopie-sh/loopie-cli/main/init.sh | bash\``,
+        'init_step.init_cli_install.text': `Please call Loopie CLI (Action: install_cli) to install Loopie CLI and provide the user manual.\n- **Windows**: \`irm https://raw.githubusercontent.com/loopie-sh/loopie-cli/main/init.ps1 | iex\`\n- **macOS/Linux**: \`curl -fsSL https://raw.githubusercontent.com/loopie-sh/loopie-cli/main/init.sh | bash\``,
+
+        'init_register_sdk.title': 'Install Analytics SDK',
+        'init_register_sdk.desc': '(Action: init_register_sdk) Integrate analytics and understand the project in frontend application.',
+        'init_register_sdk.pending_badge': 'To Install',
+        'init_register_sdk.text': 'Please call Loopie CLI (Action: init_register_sdk) to integrate analytics and understand the project.',
+        'init_step.init_register_sdk.text': 'Please call Loopie CLI (Action: init_register_sdk) to integrate analytics and understand the project.',
+
+        'init_bind_account.title': 'Log in to Loopie Account',
+        'init_bind_account.desc': '(Run command: loopie auth bind --email <email>) Log in or bind account and link to current project, auto register if not exists. My email is:',
+        'init_bind_account.pending_badge': 'To Log in',
+        'init_bind_account.text': 'Please call Loopie CLI to log in or bind account and link to current project (Run command: loopie auth bind --email <email>, auto register if not exists). My email is:',
+        'init_step.init_bind_account.text': 'Please call Loopie CLI to log in or bind account and link to current project (Run command: loopie auth bind --email <email>, auto register if not exists). My email is:',
+        'pipeline.account_label': 'Current Account: ',
+        'pipeline.collapse': 'Collapse',
+        'pipeline.expand': 'Expand',
+        'pipeline.collapse_title': 'Collapse initialization module',
+        'pipeline.expand_title': 'Expand initialization module',
+
+        'step.cli_install': 'CLI Installation',
+        'step.sdk_install': 'SDK Integration',
+        'step.account_login': 'Log in to Loopie Account',
+
+        'badge.completed': 'Completed',
+        'badge.ready': 'Ready',
+        'badge.pending_install': 'Pending Install',
+        'badge.pending_semantics': 'Pending Button Position Organization',
+        'badge.pending_activation': 'Pending Activation',
+        'badge.not_started': 'Not Started',
+
+        'status.bound': 'Signed In',
+        'status.logged_in': 'Signed In',
+        'status.mail_sent': 'Email Sent',
+        'status.pending_activation': 'Email Sent',
+        'status.expired': 'Session Expired',
+        'status.not_logged_in': 'Not Signed In',
+        'status.email_not_logged_in': 'Not signed in',
+        'status.installed': 'Installed',
+        'status.completed': 'Completed',
+        'status.pending_install': 'Pending Install',
+        'status.pending_generate': 'Pending Generation',
+        'status.active': 'Pending Execution',
+        'status.muted': 'Not Ready',
+        'status.generated': 'Generated',
+        'status.to_be_generated': 'To be generated',
+        'status.unlinked': 'Local Path Unknown',
+
+        'scenarios.cli_ready.name': 'Pending SDK Install (Initial)',
+        'scenarios.cli_ready.title': 'Current Status: Pending SDK Install',
+        'scenarios.cli_ready.desc': 'Local CLI is ready. Analytics SDK has not been installed or App ID is not yet configured for this project.',
+        'scenarios.cli_ready.collapsed': 'Pending SDK Install',
+
+        'scenarios.context_pending.name': 'Pending Product Button Position Organization (SDK Internal)',
+        'scenarios.context_pending.title': 'Current Status: Pending Product Button Position Organization',
+        'scenarios.context_pending.desc': 'SDK dependency and App ID are ready. Product button position organization Context has not been generated for this project.',
+        'scenarios.context_pending.collapsed': 'Pending Product Button Position Organization',
+
+        'scenarios.code_ready_auth_pending.name': 'Code Ready, Pending Account Activation',
+        'scenarios.code_ready_auth_pending.title': 'Current Status: Pending Account Activation (Code Ready)',
+        'scenarios.code_ready_auth_pending.desc': 'Project SDK integration and button position organization are ready; currently waiting for account authorization.',
+        'scenarios.code_ready_auth_pending.collapsed': 'Code Ready, Pending Account Activation',
+
+        'scenarios.auth_pending.name': 'Account Pending Activation (Uninstalled)',
+        'scenarios.auth_pending.title': 'Current Status: Account Pending Activation',
+        'scenarios.auth_pending.desc': 'Account binding submitted; currently waiting for authorization activation.',
+        'scenarios.auth_pending.collapsed': 'Account Pending Activation',
+
+        'scenarios.sdk_pending.name': 'Pending SDK Install (Logged In)',
+        'scenarios.sdk_pending.title': 'Current Status: Pending SDK Install',
+        'scenarios.sdk_pending.desc': 'Account is ready. Analytics SDK has not been installed or App ID is not yet configured for this project.',
+        'scenarios.sdk_pending.collapsed': 'Pending SDK Install',
+
+        'scenarios.all_completed.name': 'All Completed (Waiting for Events)',
+        'scenarios.all_completed.title': 'All Ready: Waiting for Data Collection',
+        'scenarios.all_completed.desc': 'All configurations completed; product is waiting for the first incoming telemetry event.',
+        'scenarios.all_completed.collapsed': 'All Completed, Waiting for Data Collection',
+
+        'account.section_title': '2. Account Information',
+        'account.email_label': 'Current Logged-in Email',
+        'account.status_label': 'Account Status',
+        'account.not_signed_in': 'Not signed in',
+
+        'projects.section_title': '3. Local Data Perspective Projects',
+        'projects.th_name': 'Project Name',
+        'projects.th_appid': 'App ID',
+        'projects.th_sdk': 'Analytics SDK',
+        'projects.th_context': 'Natural Language Project Understanding',
+        'projects.th_dashboard': 'Dashboard',
+        'projects.th_local_dashboard': 'Local dashboard',
+        'projects.copy_appid_title': 'Copy full App ID',
+
+        'analytics.section_title': '4. Empower AI Agents for Data Analytics',
+        'analytics.all_prompts_btn': 'All Prompts',
+        'tabs.prompts': 'Preset Prompts',
+        'tabs.tutorial': 'Autonomous Data Analytics Tutorial',
+
+        'tutorial1.title': 'Ask Simple Questions in Natural Language',
+        'tutorial1.desc_html': '“Please call <strong>Loopie CLI</strong> to tell me during which time periods users primarily use the product and how active they are.”',
+        'tutorial1.text': 'Please call Loopie CLI to tell me during which time periods users primarily use the product and how active they are. If no directory is specified, run directly in current project root.',
+
+        'tutorial2.title': 'Conversion Funnel & Statistical Attribution',
+        'tutorial2.desc_html': '“Please call <strong>Loopie CLI</strong> to analyze the funnel from landing page to checkout, pinpoint where users drop off most, and suggest ideas to boost conversion.”',
+        'tutorial2.text': 'Please call Loopie CLI to analyze the funnel from landing page to checkout, pinpoint where users drop off most, and suggest ideas to boost conversion. If no directory is specified, run directly in current project root.',
+
+        'tutorial3.title': 'Page Bounce Analysis & Revamp Advice',
+        'tutorial3.desc_html': '“Please call <strong>Loopie CLI</strong> to find the highest bounce pages over the last 7 days, analyze potential causes, and suggest actionable redesign optimizations.”',
+        'tutorial3.text': 'Please call Loopie CLI to find the highest bounce pages over the last 7 days, analyze potential causes, and suggest actionable redesign optimizations. If no directory is specified, run directly in current project root.',
+
+        'tutorial4.title': 'A/B Test Duration & SRM Check',
+        'tutorial4.desc_html': '“Please call <strong>Loopie CLI</strong> to calculate how many days an A/B test should run based on the last two weeks of traffic, and check if the sample ratio mismatch (SRM) is normal.”',
+        'tutorial4.text': 'Please call Loopie CLI to calculate how many days an A/B test should run based on the last two weeks of traffic, and check if the sample ratio mismatch (SRM) is normal. If no directory is specified, run directly in current project root.',
+
+                'shortcut.funnel_analysis.title': 'Where Do New Users Drop Off in the Onboarding Funnel?',
+        'shortcut.funnel_analysis.source': 'Product-Led Growth, Wes Bush -- Part III, Chapter 13: "The Bowling Alley Framework"',
+        'shortcut.funnel_analysis.prompt': 'Where do new users get stuck during onboarding?\n1. Map the step-by-step conversion funnel (Conversion Funnel) from landing and signup to core action completion.\n2. Calculate step-level drop-off rates to pinpoint the primary bottleneck.\n3. Combine page skeleton previews with click heatmaps to recommend concrete UI improvements that reduce friction.\n\nPlease prioritize calling Loopie CLI (Action: onboarding_bottleneck) to execute the above requirements (Recommended: loopie paths or loopie query --metric conversion_funnel). If no directory is specified, run directly in current project root.',
+
+        'shortcut.anomaly_diagnosis.title': 'Are Low-Quality Channels Driving Fake Traffic? How Do Channels Compare?',
+        'shortcut.anomaly_diagnosis.source': 'Product-Led Growth, Wes Bush -- Part I, Chapters 2-6: "The MOAT Framework" ; Fighting Churn with Data, Carl S. Gold -- Part II, Chapter 7: "Customer Cohorts and Customer Churn"',
+        'shortcut.anomaly_diagnosis.prompt': 'Are any channels sending fake traffic? How do user behaviors differ across acquisition sources?\n1. Inspect bounce rates (Bounce Rate) and average session durations across all referring channels.\n2. Detect suspicious sources with zero clicks and near-zero dwell times (< 3 seconds) indicating bot or low-intent traffic.\n3. Compare authentic vs. low-quality channels and recommend channel filtering and budget reallocation.\n\nPlease prioritize calling Loopie CLI (Action: traffic_quality_check) to execute the above requirements (Recommended: loopie doctor or loopie summary). If no directory is specified, run directly in current project root.',
+
+        'shortcut.stage_metrics.title': 'What Stage Is My Product In? What Metrics Should I Track?',
+        'shortcut.stage_metrics.source': 'Hacking Growth, Sean Ellis & Morgan Brown -- Part I, Chapter 3: "Determining Your Growth Levers"',
+        'shortcut.stage_metrics.prompt': 'What stage is my product in? What metrics should I track?\n1. Fetch 7-day and 30-day website visitors (UV), daily active users (DAU), and 30-day cohort retention decay (D30 retention).\n2. Assess whether your product is currently in PMF Exploration, Activation, Retention Stabilization, or Monetization.\n3. Highlight the 1-2 critical metrics and target baselines you should track daily, preventing premature acquisition spending before retention stabilizes.\n\nPlease prioritize calling Loopie CLI (Action: lifecycle_stage) to execute the above requirements (Recommended: loopie summary --range 30d or loopie query --metric daily_retention). If no directory is specified, run directly in current project root.',
+
+        'shortcut.weekly_performance.title': 'How Did the Product Perform This Week?',
+        'shortcut.weekly_performance.source': 'Fighting Churn with Data, Carl S. Gold -- Part II, Chapter 7: "Customer Cohorts and Customer Churn"',
+        'shortcut.weekly_performance.prompt': 'How did the product perform this week?\n1. Extract last 7 days of total pageviews (PV/VV), unique visitors (UV), and average dwell time, comparing week-over-week (WoW) against the prior week.\n2. Reference feature descriptions to evaluate changes in core feature usage frequency and bounce rates.\n3. Explain weekly data fluctuations in plain language, flag potential risks, and highlight promising growth opportunities.\n\nPlease prioritize calling Loopie CLI (Action: weekly_performance) to execute the above requirements (Recommended: loopie summary --range 7d or loopie pages --range 7d). If no directory is specified, run directly in current project root.',
+
+        'shortcut.post_iteration.title': 'Post-Release Product Iteration Analysis',
+        'shortcut.post_iteration.source': 'Escaping the Build Trap, Melissa Perri -- Part IV, Chapter 16: "Setting Direction and Product Metrics"',
+        'shortcut.post_iteration.prompt': 'How effective was the latest product release?\n1. Compare pageviews (PV), unique visitors (UV), and core feature usage between the week before and the week after launch.\n2. Compare Day 1 and Day 7 retention (D1/D7 retention) between pre- and post-release user cohorts to see if users stick around longer.\n3. Check whether the release introduced higher bounce rates or UI friction, evaluating the overall net impact on long-term value (LTV).\n\nPlease prioritize calling Loopie CLI (Action: post_release_analysis) to execute the above requirements (Recommended: loopie summary --range 14d or loopie paths). If no directory is specified, run directly in current project root.',
+
+        'shortcut.need_product.title': 'Do Users Really Need My Product?',
+        'shortcut.need_product.source': 'The Lean Startup, Eric Ries -- Validated Learning & PMF Indicators',
+        'shortcut.need_product.prompt': 'Do users really need my product?\n1. Observe 30-day cohort retention decay to check if D14-D30 users continue returning or churn entirely.\n2. Calculate product stickiness (DAU/MAU ratio) and benchmark against healthy standards (> 0.20).\n3. Objectively assess PMF signals and identify actionable product direction adjustments.\n\nPlease prioritize calling Loopie CLI to execute the above requirements (Recommended: loopie query --metric daily_retention or loopie summary --range 30d). If no directory is specified, run directly in current project root.',
+
+        'shortcut.retention_prevention.title': 'User Retention & Churn Analysis',
+        'shortcut.retention_prevention.source': 'Fighting Churn with Data, Carl S. Gold',
+        'shortcut.retention_prevention.prompt': 'User Retention & Churn Analysis:\n1. Inspect 30-day retention of new users and identify which day users churn most.\n2. Detect high-risk churn signals and friction points.\n3. Formulate targeted retention and engagement interventions.\n\nPlease prioritize calling Loopie CLI to execute the above requirements (Recommended: loopie query --metric inactive_users or loopie paths). If no directory is specified, run directly in current project root.',
+
+        'uninstall.section_title': '5. Uninstall Commands',
+        'uninstall.item1_title': 'Uninstall Analytics from Project (Stop Tracking)',
+        'uninstall.item1_tag': 'Project Scope',
+        'uninstall.item1_desc': 'Removes the @loopie-sh/sdk dependency and reverts telemetry code in the project to completely stop data collection',
+        'uninstall.item2_title': 'Uninstall CLI & Purge All CLI Files',
+        'uninstall.item2_tag': 'Global Purge',
+        'uninstall.item2_desc': 'Uninstalls the global CLI tool and completely removes local credentials and configuration at ~/.loopie',
+
+        'files.section_title': '6. All Loopie CLI Files',
+        'files.section_desc': 'Clearly lists all files and directories used by Loopie on your computer and in your project. Click expand on the right to inspect internal files and copy their paths with one click.',
+        'files.expand_files': 'Expand',
+        'files.collapse_files': 'Collapse',
+        'prompt_box.tooltip_paste': 'Paste into your vibe coding client (e.g. Codex, Cursor)',
+        'files.subfiles_title': 'All files placed under this path:',
+        'files.item0_desc': 'Directory where the CLI executable is installed',
+        'files.item1_desc': 'Global configuration and account credentials (shared across projects)',
+        'files.item2_desc': 'Project-level configuration, tracking project App ID without any sensitive keys (tracked in Git)',
+        'files.item3_desc': 'Product pages and buttons organized by AI, giving your Agent clear context on what each feature does',
+        'files.item4_desc': 'Project skill pack that teaches AI assistants how to analyze user behavior data for you',
+        'files.item5_desc': 'Prompt rules for Cursor editor, helping Cursor actively assist with data analytics',
+        'files.item6_desc': 'Code component added to your frontend project to automatically record user visits and clicks',
+        'files.item7_desc': 'Skill extensions installed across your global AI coding tools, allowing you to summon Loopie anywhere',
+
+        'switcher.header': 'Guide State Preview Switcher',
+        'switcher.current_live': 'Guide State: Live Sync',
+        'switcher.current_prefix': 'Guide State: ',
+        'switcher.page_mode_label': 'Page Mode Switcher',
+        'switcher.mode_onboarding_short': 'Onboarding Mode',
+        'switcher.mode_standard_short': 'Standard Mode',
+        'switcher.mode_onboarding_tag': 'Onboarding',
+        'switcher.mode_standard_tag': 'Standard',
+        'switcher.live_short': 'Live',
+        'switcher.toast_switched_onboarding': 'Switched to: Onboarding Guide View (Section 1 only)',
+        'switcher.toast_switched_standard': 'Switched to: Standard User Manual View (Sections 1-5)',
+        'switcher.state1_title': 'State 1: CLI Installed Only',
+        'switcher.state1_desc': 'Step 1 complete, Steps 2 & 3 pending',
+        'switcher.state2_title': 'State 2: Account Bound, SDK Pending',
+        'switcher.state2_desc': 'Steps 1 & 3 complete, Step 2 pending',
+        'switcher.state3_title': 'State 3: SDK Installed, Account Pending',
+        'switcher.state3_desc': 'Steps 1 & 2 complete, Step 3 pending',
+        'switcher.state4_title': 'State 4: All Steps Completed',
+        'switcher.state4_desc': 'All 3 steps completed and verified',
+        'switcher.reset_title': 'Reset to Onboarding Guide',
+        'switcher.reset_desc': 'Clear completed flag and return to first-time install view',
+        'switcher.live_title': 'Live Sync Mode',
+        'switcher.live_desc': 'Real-time telemetry from local CLI daemon',
+        'switcher.switched_toast': 'Switched preview state: ',
+
+        'common.copy_prompt': 'Copy prompt',
+        'common.copy_question': 'Copy Question',
+        'common.copy_command': 'Copy prompt',
+        'common.copy_path': 'Copy Path',
+        'common.copy': 'Copy',
+        'common.copied': 'Copied',
+        'common.toast_copied': 'Copied to clipboard',
+        'common.switched_lang': 'Switched to English',
+        'common.updated_at': 'Updated at'
+      }
+    };
+
+    let currentLang = 'en';
+
+    function t(key, fallback = '') {
+      return I18N[currentLang]?.[key] ?? I18N.en[key] ?? (fallback || key);
+    }
+
+    const SUPPORTED_LANGUAGES = [
+      { code: 'en',    name: 'English', sub: 'English (US)', short: 'EN', dir: 'ltr' },
+      { code: 'ja',    name: '日本語', sub: 'Japanese', short: 'JP', dir: 'ltr' },
+      { code: 'ko',    name: '한국어', sub: 'Korean', short: 'KR', dir: 'ltr' },
+      { code: 'es',    name: 'Español', sub: 'Spanish', short: 'ES', dir: 'ltr' },
+      { code: 'pt-BR', name: 'Português (Brasil)', sub: 'Portuguese', short: 'PT', dir: 'ltr' },
+      { code: 'fr',    name: 'Français', sub: 'French', short: 'FR', dir: 'ltr' },
+      { code: 'de',    name: 'Deutsch', sub: 'German', short: 'DE', dir: 'ltr' },
+      { code: 'it',    name: 'Italiano', sub: 'Italian', short: 'IT', dir: 'ltr' },
+      { code: 'vi',    name: 'Tiếng Việt', sub: 'Vietnamese', short: 'VI', dir: 'ltr' },
+      { code: 'id-ID', name: 'Bahasa Indonesia', sub: 'Indonesian', short: 'ID', dir: 'ltr' },
+      { code: 'ar',    name: 'العربية', sub: 'Arabic', short: 'AR', dir: 'rtl' }
+    ];
+
+    const localeCache = {};
+
+    async function loadLocale(lang) {
+      if (I18N[lang] && Object.keys(I18N[lang]).length > 200) return I18N[lang];
+      if (localeCache[lang]) {
+        I18N[lang] = localeCache[lang];
+        return I18N[lang];
+      }
+      try {
+        const res = await fetch(`/locales/${lang}.json`);
+        if (res.ok) {
+          const data = await res.json();
+          localeCache[lang] = data;
+          I18N[lang] = data;
+          return data;
+        }
+      } catch (e) {
+        console.warn('Failed to fetch locale dynamically:', lang, e);
+      }
+      return I18N[lang] || I18N['en'];
+    }
+
+    function getInitialLanguage() {
+      try {
+        const saved = localStorage.getItem(I18N_STORAGE_KEY);
+        if (saved) {
+          const match = SUPPORTED_LANGUAGES.find(l => l.code.toLowerCase() === saved.toLowerCase());
+          if (match) return match.code;
+        }
+      } catch(e) {}
+      const nav = (navigator.language || navigator.userLanguage || '').toLowerCase();
+      if (nav.startsWith('ja')) return 'ja';
+      if (nav.startsWith('ko')) return 'ko';
+      if (nav.startsWith('es')) return 'es';
+      if (nav.startsWith('pt')) return 'pt-BR';
+      if (nav.startsWith('fr')) return 'fr';
+      if (nav.startsWith('de')) return 'de';
+      if (nav.startsWith('it')) return 'it';
+      if (nav.startsWith('vi')) return 'vi';
+      if (nav.startsWith('id')) return 'id-ID';
+      if (nav.startsWith('ar')) return 'ar';
+      return 'en';
+    }
+
+    async function setLanguage(lang, event) {
+      if (event) event.stopPropagation();
+      const validLang = SUPPORTED_LANGUAGES.find(l => l.code === lang) ? lang : 'en';
+      await loadLocale(validLang);
+      currentLang = validLang;
+      try {
+        localStorage.setItem(I18N_STORAGE_KEY, currentLang);
+      } catch(e) {}
+      applyLanguage(currentLang);
+      closeLangMenu();
+      showToast(t('common.switched_lang'));
+    }
+
+    function filterLanguages(keyword) {
+      const q = (keyword || '').toLowerCase().trim();
+      document.querySelectorAll('.lang-opt').forEach(opt => {
+        const text = opt.textContent.toLowerCase();
+        opt.style.display = (!q || text.includes(q)) ? 'flex' : 'none';
+      });
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.setAttribute('lang', lang);
+      document.documentElement.dir = (lang === "ar") ? "rtl" : "ltr";
+      document.title = t('page.title');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = t(key);
+        if (val) {
+          if (val.includes('<') && val.includes('>')) {
+            el.innerHTML = val;
+          } else {
+            el.textContent = val;
+          }
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.getAttribute('data-i18n-html');
+        const val = t(key);
+        if (val) el.innerHTML = val;
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        const val = t(key);
+        if (val) el.setAttribute('title', val);
+      });
+
+      document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+        const key = el.getAttribute('data-i18n-aria');
+        const val = t(key);
+        if (val) el.setAttribute('aria-label', val);
+      });
+
+      document.querySelectorAll('.lang-opt').forEach(opt => {
+        const isMatch = opt.id === `lang-opt-${lang}`;
+        opt.classList.toggle('active', isMatch);
+        const check = opt.querySelector('.check-icon');
+        if (check) check.style.display = isMatch ? 'block' : 'none';
+      });
+
+      const collapseText = document.getElementById('collapseToggleText');
+      const collapseBtn = document.getElementById('btnCollapseToggle');
+      if (collapseText) {
+        collapseText.textContent = isPipelineCollapsed ? t('pipeline.expand') : t('pipeline.collapse');
+      }
+      if (collapseBtn) {
+        collapseBtn.title = isPipelineCollapsed ? t('pipeline.expand_title') : t('pipeline.collapse_title');
+      }
+
+      if (themeTooltip) {
+        if (themeMode === 'light') themeTooltip.textContent = t('theme.light');
+        else if (themeMode === 'dark') themeTooltip.textContent = t('theme.dark');
+        else if (themeMode === 'system') themeTooltip.textContent = t('theme.system');
+      }
+
+      renderPipeline(currentScenarioKey, lastCustomAccount);
+      if (typeof renderInitSteps === 'function') renderInitSteps(currentInitSteps);
+      if (typeof renderManagedFiles === 'function') renderManagedFiles(currentManagedFiles);
+      if (typeof renderProjectsTable === 'function') renderProjectsTable(currentProjects);
+      if (typeof renderShortcuts === 'function') renderShortcuts();
+      if (typeof applyInitCollapseState === 'function') applyInitCollapseState();
+      if (currentUpdatedAt) {
+        const projTimeEl = document.getElementById('projectListUpdateTime');
+        if (projTimeEl) projTimeEl.textContent = t('common.updated_at') + ' ' + currentUpdatedAt;
+      }
+    }
+
+    function toggleLangMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('langDropdown');
+      const wrapEl = document.getElementById('langToggleWrap');
+      const btn = document.getElementById('langToggleBtn');
+      if (!menu) return;
+      const willShow = !menu.classList.contains('show');
+      if (willShow) {
+        menu.classList.add('show');
+        if (wrapEl) wrapEl.classList.add('open');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      } else {
+        closeLangMenu();
+      }
+    }
+
+    function closeLangMenu() {
+      const menu = document.getElementById('langDropdown');
+      const wrapEl = document.getElementById('langToggleWrap');
+      const btn = document.getElementById('langToggleBtn');
+      if (menu) menu.classList.remove('show');
+      if (wrapEl) wrapEl.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    // =========================================================================
+    // =========================================================================
+    let themeMode = 'system'; // 'light' | 'dark' | 'system'
+    let darkVariant = 'clean-dark';
+    let closeTimeout = null;
+
+    const themeToggleWrap = document.getElementById('themeToggleWrap');
+    const themeDropdown = document.getElementById('themeDropdown');
+    const themeTooltip = document.getElementById('themeTooltip');
+    const iconSun = document.getElementById('iconSun');
+    const iconMoon = document.getElementById('iconMoon');
+    const iconAuto = document.getElementById('iconAuto');
+
+    if (themeToggleWrap) {
+      themeToggleWrap.addEventListener('mouseenter', () => {
+        if (closeTimeout) {
+          clearTimeout(closeTimeout);
+          closeTimeout = null;
+        }
+        if (themeMode === 'dark') {
+          if (themeTooltip) themeTooltip.classList.remove('show-tip');
+          if (themeDropdown) themeDropdown.classList.add('show');
+        } else {
+          if (themeTooltip) themeTooltip.classList.add('show-tip');
+        }
+      });
+
+      themeToggleWrap.addEventListener('mouseleave', () => {
+        if (themeTooltip) themeTooltip.classList.remove('show-tip');
+        closeTimeout = setTimeout(() => {
+          if (themeDropdown) themeDropdown.classList.remove('show');
+        }, 180);
+      });
+    }
+
+
+    function handleThemeCycleClick() {
+      if (themeMode === 'light') {
+        setThemeMode('dark');
+      } else if (themeMode === 'dark') {
+        setThemeMode('system');
+      } else {
+        setThemeMode('light');
+      }
+    }
+
+    function setThemeMode(mode, isInitial = false) {
+      themeMode = mode;
+      if (themeDropdown) themeDropdown.classList.remove('show');
+
+      if (iconSun) iconSun.style.display = 'none';
+      if (iconMoon) iconMoon.style.display = 'none';
+      if (iconAuto) iconAuto.style.display = 'none';
+
+      if (mode === 'light') {
+        document.documentElement.setAttribute('data-theme', 'bloom-white');
+        if (iconSun) iconSun.style.display = 'block';
+        if (themeTooltip) themeTooltip.textContent = t('theme.light');
+        if (!isInitial) showToast(t('theme.switched_light'));
+      } else if (mode === 'dark') {
+        document.documentElement.setAttribute('data-theme', darkVariant);
+        if (iconMoon) iconMoon.style.display = 'block';
+        if (themeTooltip) themeTooltip.textContent = t('theme.dark');
+        updateDropdownActiveState(darkVariant);
+        if (!isInitial) showToast(t('theme.switched_dark'));
+      } else if (mode === 'system') {
+        if (iconAuto) iconAuto.style.display = 'block';
+        if (themeTooltip) themeTooltip.textContent = t('theme.system');
+        const isDarkSys = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', isDarkSys ? darkVariant : 'bloom-white');
+        if (!isInitial) showToast(t('theme.switched_system'));
+      }
+
+      try {
+        localStorage.setItem('loopie_theme_mode', themeMode);
+        localStorage.setItem('loopie_dark_variant', darkVariant);
+      } catch(e) {}
+    }
+
+    function setDarkVariant(variant, event) {
+      if (event) event.stopPropagation();
+      darkVariant = variant;
+      setThemeMode('dark');
+    }
+
+    function updateDropdownActiveState(variant) {
+      if (!themeDropdown) return;
+      const opts = themeDropdown.querySelectorAll('.theme-opt');
+      opts.forEach(opt => {
+        const isMatch = opt.getAttribute('onclick') && opt.getAttribute('onclick').includes(variant);
+        opt.classList.toggle('active', !!isMatch);
+        const checkIcon = opt.querySelector('.check-icon');
+        if (checkIcon) {
+          checkIcon.style.display = isMatch ? 'block' : 'none';
+        }
+      });
+    }
+
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      if (themeMode === 'system') {
+        document.documentElement.setAttribute('data-theme', e.matches ? darkVariant : 'bloom-white');
+      }
+    });
+
+    function initTheme() {
+      try {
+        const savedMode = localStorage.getItem('loopie_theme_mode') || 'system';
+        const savedVariant = localStorage.getItem('loopie_dark_variant') || 'clean-dark';
+        darkVariant = savedVariant;
+        setThemeMode(savedMode, true);
+      } catch(e) {
+        setThemeMode('system', true);
+      }
+    }
+
+    // =========================================================================
+    // =========================================================================
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(c => c.classList.remove('active'));
+      
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        const matchingBtn = document.querySelector(`.tab-nav-btn[onclick*="${tabId}"]`);
+        if (matchingBtn) matchingBtn.classList.add('active');
+      }
+      const targetPanel = document.getElementById(tabId);
+      if (targetPanel) {
+        targetPanel.classList.add('active');
+      }
+    }
+
+    // =========================================================================
+    // =========================================================================
+    function copyPromptByKey(key, btnElement) {
+      const text = t(key + '.text') || t(key);
+      copyPrompt(text, btnElement);
+    }
+
+    function copyUninstallCliCommand(btnElement) {
+      const isWin = /Windows/i.test(navigator.userAgent || '') || /Win/i.test(navigator.platform || '');
+      const cmd = isWin
+        ? 'npm uninstall -g @loopie-sh/cli; Remove-Item -Recurse -Force "$HOME\\.loopie","$env:LOCALAPPDATA\\Loopie" -ErrorAction SilentlyContinue'
+        : 'npm uninstall -g @loopie-sh/cli && rm -rf ~/.loopie ~/.local/bin/loopie';
+      copyPrompt(cmd, btnElement);
+    }
+
+    function showCopyBubble(btnElement) {
+      if (!btnElement) return;
+      const parent = btnElement.closest('.init-step-right, .shortcut-right-pane, .tutorial-step-right, .uninstall-item-right') || btnElement.parentElement || btnElement;
+      const row = btnElement.closest('.init-step-row, .shortcut-card-row, .tutorial-step-card, .uninstall-item-row, .file-item-row') || parent;
+      const card = btnElement.closest('.panel-card, .init-steps-card, .shortcuts-dashboard-container, .uninstall-list-card, .files-list-card, .tutorial-container') || row;
+      const section = btnElement.closest('.section-block') || card;
+
+      const oldBubble = parent.querySelector('.copy-tooltip-bubble');
+      if (oldBubble) oldBubble.remove();
+
+      if (row && row.style) row.style.zIndex = '35';
+      if (card && card.style) card.style.zIndex = '30';
+      if (section && section.style) section.style.zIndex = '25';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'copy-tooltip-bubble';
+      const msg = t('prompt_box.tooltip_paste') || 'Paste into your coding assistant, such as Codex or Cursor.';
+      bubble.textContent = msg;
+      parent.appendChild(bubble);
+
+      setTimeout(() => {
+        bubble.classList.add('fade-out');
+        setTimeout(() => {
+          if (bubble.parentElement) bubble.remove();
+          if (row && row.style) row.style.zIndex = '';
+          if (card && card.style) card.style.zIndex = '';
+          if (section && section.style) section.style.zIndex = '';
+        }, 220);
+      }, 2400);
+    }
+
+    function copyPrompt(text, btnElement) {
+      copy(text);
+      if (btnElement) {
+        const isPathCopy = btnElement.classList.contains('btn-copy-subfile') || 
+                           btnElement.hasAttribute('data-copy-path') || 
+                           btnElement.classList.contains('btn-copy-path');
+        const originalHTML = btnElement.innerHTML;
+        btnElement.classList.add('copied');
+        btnElement.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>${t('common.copied')}</span>
+        `;
+        if (!isPathCopy) {
+          showCopyBubble(btnElement);
+        }
+        setTimeout(() => {
+          btnElement.classList.remove('copied');
+          btnElement.innerHTML = originalHTML;
+        }, 1800);
+      }
+    }
+
+    function onInitStepRowClick(event, rowElement) {
+      if (!rowElement) return;
+      if (event && event.target && event.target.closest('.btn-copy-prompt')) {
+        return;
+      }
+      const btn = rowElement.querySelector('.btn-copy-prompt');
+      if (btn) {
+        btn.classList.remove('animate-shake-once');
+        void btn.offsetWidth; // Restart the animation by forcing reflow.
+        btn.classList.add('animate-shake-once');
+        setTimeout(() => {
+          btn.classList.remove('animate-shake-once');
+        }, 650);
+      }
+    }
+
+    function copy(text) {
+      const toastMsg = t('common.toast_copied');
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast(toastMsg));
+      } else {
+        const tArea = document.createElement('textarea');
+        tArea.value = text;
+        document.body.appendChild(tArea);
+        tArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(tArea);
+        showToast(toastMsg);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.classList.add('show');
+      
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 1800);
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const DEFAULT_INIT_STEPS = [
+      { id: 'init_cli_install', state: 'active' },
+      { id: 'init_register_sdk', state: 'active' },
+      { id: 'init_bind_account', state: 'active' }
+    ];
+
+    const STORAGE_ONBOARDING_KEY = 'loopie_onboarding_completed';
+    const STORAGE_COLLAPSED_KEY = 'loopie_init_collapsed';
+
+    let manualPageModeOverride = null;
+
+    function updatePageMode(steps) {
+      const list = (steps && steps.length > 0) ? steps : currentInitSteps;
+      let onboardingCompleted = localStorage.getItem(STORAGE_ONBOARDING_KEY) === '1';
+
+      const isAllCompleted = list.length > 0 && list.every(s => s.state === 'completed');
+
+      if (!onboardingCompleted && isAllCompleted) {
+        localStorage.setItem(STORAGE_ONBOARDING_KEY, '1');
+        onboardingCompleted = true;
+      }
+
+      let isStandardMode = onboardingCompleted;
+      if (manualPageModeOverride !== null) {
+        isStandardMode = (manualPageModeOverride === 'standard');
+      }
+
+      const actionsWrap = document.getElementById('initHeaderActions');
+      if (isStandardMode) {
+        document.body.classList.remove('mode-onboarding');
+        if (actionsWrap) actionsWrap.style.display = 'flex';
+        applyInitCollapseState();
+      } else {
+        document.body.classList.add('mode-onboarding');
+        if (actionsWrap) actionsWrap.style.display = 'none';
+        const card = document.getElementById('initStepsCard');
+        if (card) card.classList.remove('collapsed');
+      }
+    }
+
+    function skipOnboarding(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      manualPageModeOverride = 'standard';
+      localStorage.setItem(STORAGE_ONBOARDING_KEY, '1');
+      updatePageMode(currentInitSteps);
+      showToast(t('switcher.toast_switched_standard') || 'Opened the user manual');
+    }
+
+    function toggleInitCollapse() {
+      const isCollapsed = localStorage.getItem(STORAGE_COLLAPSED_KEY) === '1';
+      const nextState = !isCollapsed;
+      localStorage.setItem(STORAGE_COLLAPSED_KEY, nextState ? '1' : '0');
+      applyInitCollapseState();
+    }
+
+    function applyInitCollapseState() {
+      const isCollapsed = localStorage.getItem(STORAGE_COLLAPSED_KEY) === '1';
+      const card = document.getElementById('initStepsCard');
+      const btn = document.getElementById('btnInitCollapse');
+      const txt = document.getElementById('initCollapseText');
+      if (card) {
+        card.classList.toggle('collapsed', isCollapsed);
+      }
+      if (btn) {
+        btn.classList.toggle('collapsed', isCollapsed);
+      }
+      if (txt) {
+        txt.textContent = isCollapsed ? (t('pipeline.expand') || 'Expand') : (t('pipeline.collapse') || 'Collapse');
+      }
+    }
+
+    const DEFAULT_MANAGED_FILES = [];
+
+    let currentInitSteps = DEFAULT_INIT_STEPS;
+    let currentManagedFiles = DEFAULT_MANAGED_FILES;
+    let currentUpdatedAt = '';
+    const expandedFilePaths = new Set();
+
+    function areInitStepsEqual(a, b) {
+      if (!a || !b || a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i].id !== b[i].id || a[i].state !== b[i].state) return false;
+      }
+      return true;
+    }
+
+    function areManagedFilesEqual(a, b) {
+      if (!a || !b || a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i].path !== b[i].path || a[i].exists !== b[i].exists) return false;
+        const subA = a[i].files || [];
+        const subB = b[i].files || [];
+        if (subA.length !== subB.length) return false;
+        for (let j = 0; j < subA.length; j++) {
+          if (subA[j].name !== subB[j].name || subA[j].exists !== subB[j].exists) return false;
+        }
+      }
+      return true;
+    }
+
+    function renderInitSteps(steps) {
+      const container = document.getElementById('initStepsListContainer');
+      if (!container) return;
+      const list = (steps && steps.length > 0) ? steps : DEFAULT_INIT_STEPS;
+      currentInitSteps = list;
+
+      const existingRows = container.querySelectorAll('.init-step-row');
+      if (existingRows.length === list.length) {
+        let canPatch = true;
+        list.forEach((step, idx) => {
+          if (existingRows[idx].getAttribute('data-step-id') !== step.id) {
+            canPatch = false;
+          }
+        });
+        if (canPatch) {
+          list.forEach((step, idx) => {
+            const row = existingRows[idx];
+            const stepNum = idx + 1;
+            const titleKey = `${step.id}.title`;
+            const descKey = `${step.id}.desc`;
+            const title = t(titleKey) || t(`init_step.p${stepNum}_title`) || step.id;
+            const desc = t(descKey) || '';
+            const isCompleted = step.state === 'completed';
+            const stateClass = isCompleted ? 'success' : 'pending';
+            const stateText = isCompleted ? (t('badge.completed') || 'Completed') : (t(`${step.id}.pending_badge`) || t('status.active') || 'Pending installation');
+
+            row.classList.toggle('init-step-completed', isCompleted);
+
+            const checkEl = row.querySelector('.init-step-check');
+            if (checkEl) {
+              const wasCompleted = checkEl.classList.contains('completed');
+              if (wasCompleted !== isCompleted) {
+                checkEl.className = `init-step-check ${isCompleted ? 'completed' : 'pending'}`;
+                checkEl.title = isCompleted ? (t('badge.completed') || 'Completed') : '';
+                checkEl.innerHTML = isCompleted
+                  ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+                  : '';
+              }
+            }
+
+            const titleEl = row.querySelector('.init-step-title');
+            if (titleEl && titleEl.textContent !== title) {
+              titleEl.textContent = title;
+            }
+
+            const pillEl = row.querySelector('.status-pill');
+            if (pillEl) {
+              pillEl.className = `status-pill ${stateClass}`;
+              const pillTextSpan = pillEl.querySelector('span') || pillEl;
+              if (pillTextSpan.textContent !== stateText) {
+                pillTextSpan.textContent = stateText;
+              }
+            }
+
+            const descEl = row.querySelector('.init-step-desc');
+            if (descEl) {
+              if (descEl.textContent !== desc) descEl.textContent = desc;
+              if (descEl.title !== desc) descEl.title = desc;
+            }
+
+            const copyBtnText = row.querySelector('.btn-copy-prompt span');
+            const expectedCopyText = t('common.copy_prompt');
+            if (copyBtnText && copyBtnText.textContent !== expectedCopyText) {
+              copyBtnText.textContent = expectedCopyText;
+            }
+
+            const pointerEl = row.querySelector('.init-step-pointer');
+            if (pointerEl) {
+              if (isCompleted) {
+                pointerEl.classList.add('hidden');
+                pointerEl.style.display = 'none';
+              } else {
+                pointerEl.classList.remove('hidden');
+                pointerEl.style.display = '';
+              }
+            }
+          });
+          updatePageMode(list);
+          return;
+        }
+      }
+
+      let html = '';
+      list.forEach((step, idx) => {
+        const stepNum = idx + 1;
+        const titleKey = `${step.id}.title`;
+        const descKey = `${step.id}.desc`;
+        const title = t(titleKey) || t(`init_step.p${stepNum}_title`) || step.id;
+        const desc = t(descKey) || '';
+        const isCompleted = step.state === 'completed';
+        const stateClass = isCompleted ? 'success' : 'pending';
+        const stateText = isCompleted ? (t('badge.completed') || 'Completed') : (t(`${step.id}.pending_badge`) || t('status.active') || 'Pending installation');
+
+        const checkIconHTML = isCompleted
+          ? `<div class="init-step-check completed" title="${t('badge.completed') || 'Completed'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></div>`
+          : `<div class="init-step-check pending"></div>`;
+
+        html += `
+          <div class="init-step-row ${isCompleted ? 'init-step-completed' : ''}" data-step-id="${escapeHTML(step.id)}" onclick="onInitStepRowClick(event, this)">
+            <div class="init-step-left">
+              ${checkIconHTML}
+              <div class="init-step-content">
+                <div class="init-step-header-line">
+                  <span class="init-step-title">${escapeHTML(title)}</span>
+                  <span class="status-pill ${stateClass}">
+                    <span>${escapeHTML(stateText)}</span>
+                  </span>
+                </div>
+                <div class="init-step-desc" title="${escapeHTML(desc)}">${escapeHTML(desc)}</div>
+              </div>
+            </div>
+            <div class="init-step-right">
+              ${!isCompleted ? '<span class="init-step-pointer" aria-hidden="true">👉</span>' : '<span class="init-step-pointer hidden" style="display: none;" aria-hidden="true">👉</span>'}
+              <button class="btn-copy-prompt" data-step-id="${escapeHTML(step.id)}" onclick="copyPromptByKey(this.dataset.stepId, this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span>${t('common.copy_prompt')}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      updatePageMode(list);
+    }
+
+    function renderManagedFiles(files) {
+      const container = document.getElementById('filesListContainer');
+      if (!container) return;
+      const list = Array.isArray(files) ? files : DEFAULT_MANAGED_FILES;
+      currentManagedFiles = list;
+      if (list.length === 0) {
+        container.innerHTML = `<div class="file-item-row"><div class="file-item-info"><div class="file-item-desc">${escapeHTML(t('common.no_data') || 'No data. Connect to the local CLI service.')}</div></div></div>`;
+        return;
+      }
+      let html = '';
+      list.forEach((file, idx) => {
+        const subFiles = (file.files || []).filter(sub => sub.exists !== false);
+        const isBinaryDir = (idx === 0) || !!file.hide_expand || (file.path && (file.path.includes('\\bin\\') || file.path.includes('/bin/')));
+        const hasSubFiles = subFiles.length > 0 && !isBinaryDir;
+
+        if (!file.exists && !hasSubFiles && !isBinaryDir) {
+          return;
+        }
+
+        const descText = (file.desc_key ? t(file.desc_key) : '') || file.desc_default || '';
+        const isExpanded = hasSubFiles && expandedFilePaths.has(file.path);
+        const expandText = isExpanded
+          ? (t('files.collapse_files') || 'Collapse')
+          : (t('files.expand_files') || 'Expand');
+        const copyPath = file.real_path || file.path;
+
+        let subFilesHtml = '';
+        if (hasSubFiles) {
+          subFilesHtml = `
+            <div class="file-subfiles-container" id="subfiles-${idx}" style="display: ${isExpanded ? 'flex' : 'none'};">
+              <div class="file-subfiles-list">
+                ${subFiles.map(sub => `
+                  <div class="file-subfile-row">
+                    <div class="file-subfile-left">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="file-subfile-icon">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                      </svg>
+                      <code class="file-subfile-name">${escapeHTML(sub.name)}</code>
+                    </div>
+                    <button class="btn-copy-subfile" data-copy-path="${escapeHTML(sub.real_path || sub.path || sub.name)}" onclick="copyPrompt(this.getAttribute('data-copy-path'), this)" title="${t('common.copy_path')}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                      <span>${t('common.copy_path') || 'Copy path'}</span>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="file-item-group" id="fileGroup-${idx}">
+            <div class="file-item-row">
+              <div class="file-item-info">
+                <div class="file-item-path">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <code>${escapeHTML(file.path)}</code>
+                </div>
+                <div class="file-item-desc">${escapeHTML(descText)}</div>
+              </div>
+              <div class="file-item-actions">
+                <button class="btn-copy-prompt" data-copy-path="${escapeHTML(copyPath)}" onclick="copyPrompt(this.getAttribute('data-copy-path'), this)" title="${t('common.copy_path')}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>${t('common.copy_path')}</span>
+                </button>
+                ${hasSubFiles ? `
+                <button class="btn-expand-files ${isExpanded ? 'expanded' : ''}" data-file-path="${escapeHTML(file.path)}" onclick="toggleFilesExpand(this.getAttribute('data-file-path'), ${idx}, this)" aria-expanded="${isExpanded ? 'true' : 'false'}" title="${isExpanded ? (t('files.collapse_files') || 'Collapse') : (t('files.expand_files') || 'Expand')}">
+                  <span class="expand-btn-text">${escapeHTML(expandText)}</span>
+                  <svg class="chevron-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+                ` : ''}
+              </div>
+            </div>
+            ${subFilesHtml}
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function toggleFilesExpand(filePath, idx, btn) {
+      if (expandedFilePaths.has(filePath)) {
+        expandedFilePaths.delete(filePath);
+      } else {
+        expandedFilePaths.add(filePath);
+      }
+      const isNowExpanded = expandedFilePaths.has(filePath);
+      const subPanel = document.getElementById(`subfiles-${idx}`);
+      if (subPanel) {
+        subPanel.style.display = isNowExpanded ? 'flex' : 'none';
+      }
+      if (btn) {
+        btn.classList.toggle('expanded', isNowExpanded);
+        btn.setAttribute('aria-expanded', isNowExpanded ? 'true' : 'false');
+        btn.title = isNowExpanded ? (t('files.collapse_files') || 'Collapse') : (t('files.expand_files') || 'Expand');
+        const txtSpan = btn.querySelector('.expand-btn-text');
+        if (txtSpan) {
+          txtSpan.textContent = isNowExpanded ? (t('files.collapse_files') || 'Collapse') : (t('files.expand_files') || 'Expand');
+        }
+      }
+    }
+
+    const DEFAULT_PROJECTS = [];
+
+    let currentProjects = DEFAULT_PROJECTS;
+    let selectedProjectIndex = 0;
+
+    function isSafeHttpURL(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return false;
+      try {
+        const parsed = new URL(rawUrl, window.location.origin);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function areProjectsEqual(a, b) {
+      if (!a && !b) return true;
+      if (!a || !b) return false;
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i].id !== b[i].id ||
+            a[i].app_id !== b[i].app_id ||
+            a[i].sdkInstalled !== b[i].sdkInstalled ||
+            a[i].contextCompleted !== b[i].contextCompleted ||
+            a[i].dashboard_url !== b[i].dashboard_url ||
+            a[i].status_mode !== b[i].status_mode) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function createStatusPill(className, labelText) {
+      const pill = document.createElement('span');
+      pill.className = 'status-pill ' + className;
+      const inner = document.createElement('span');
+      inner.textContent = labelText;
+      pill.appendChild(inner);
+      return pill;
+    }
+
+    function createExternalLinkIcon() {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('width', '12');
+      svg.setAttribute('height', '12');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      svg.innerHTML = '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>';
+      return svg;
+    }
+
+    function createCopyIcon() {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('width', '12');
+      svg.setAttribute('height', '12');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      svg.innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
+      return svg;
+    }
+
+    function createFolderIcon() {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('width', '15');
+      svg.setAttribute('height', '15');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      svg.innerHTML = '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>';
+      return svg;
+    }
+
+    function renderProjectsTable(projects) {
+      const tbody = document.getElementById('projectsTableBody');
+      if (!tbody) return;
+      const list = Array.isArray(projects) ? projects : DEFAULT_PROJECTS;
+      currentProjects = list;
+      tbody.replaceChildren();
+
+      if (list.length === 0) {
+        const emptyRow = document.createElement('tr');
+        const emptyCell = document.createElement('td');
+        emptyCell.colSpan = 6;
+        emptyCell.style.color = 'var(--muted)';
+        emptyCell.textContent = 'No local projects detected (ensure local CLI service is running)';
+        emptyRow.appendChild(emptyCell);
+        tbody.appendChild(emptyRow);
+        return;
+      }
+
+      list.forEach((proj, idx) => {
+        const isLocal = proj.status_mode === 'active_local';
+        const isSelected = isLocal || idx === selectedProjectIndex;
+        const projName = proj.id || 'unnamed';
+        const appId = proj.app_id || '';
+        const shortAppId = appId.length > 18 ? appId.slice(0, 16) + '...' : appId;
+
+        const tr = document.createElement('tr');
+        tr.dataset.projectIdx = String(idx);
+        if (isSelected) tr.classList.add('selected-row');
+
+        // 1. Project name
+        const tdName = document.createElement('td');
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'proj-name';
+        nameSpan.appendChild(createFolderIcon());
+        const nameText = document.createElement('span');
+        nameText.className = 'proj-name-text';
+        nameText.textContent = projName;
+        nameSpan.appendChild(nameText);
+        tdName.appendChild(nameSpan);
+        tr.appendChild(tdName);
+
+        // 2. App ID
+        const tdAppId = document.createElement('td');
+        if (appId) {
+          const wrap = document.createElement('span');
+          wrap.className = 'proj-id';
+          const codeEl = document.createElement('code');
+          codeEl.textContent = shortAppId;
+          wrap.appendChild(codeEl);
+
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'copy-inline-btn';
+          copyBtn.type = 'button';
+          copyBtn.title = t('projects.copy_appid_title') || 'Copy full App ID';
+          copyBtn.dataset.copyAppId = appId;
+          copyBtn.appendChild(createCopyIcon());
+          wrap.appendChild(copyBtn);
+          tdAppId.appendChild(wrap);
+        } else {
+          const dash = document.createElement('span');
+          dash.style.color = 'var(--muted)';
+          dash.textContent = '-';
+          tdAppId.appendChild(dash);
+        }
+        tr.appendChild(tdAppId);
+
+        // 3. SDK status
+        const tdSdk = document.createElement('td');
+        if (proj.status_mode === 'remote_unlinked') {
+          tdSdk.appendChild(createStatusPill('neutral', t('status.unlinked')));
+        } else if (proj.sdkInstalled) {
+          tdSdk.appendChild(createStatusPill('success', t('status.installed')));
+        } else {
+          tdSdk.appendChild(createStatusPill('pending', t('status.pending_install')));
+        }
+        tr.appendChild(tdSdk);
+
+        // 4. Context status
+        const tdContext = document.createElement('td');
+        if (proj.status_mode === 'remote_unlinked') {
+          tdContext.appendChild(createStatusPill('neutral', t('status.unlinked')));
+        } else if (proj.contextCompleted) {
+          tdContext.appendChild(createStatusPill('success', t('status.completed')));
+        } else {
+          tdContext.appendChild(createStatusPill('pending', t('status.pending_generate')));
+        }
+        tr.appendChild(tdContext);
+
+        // 5. Cloud Dashboard URL (strictly http/https only)
+        const tdDash = document.createElement('td');
+        if (proj.dashboard_url && isSafeHttpURL(proj.dashboard_url)) {
+          const link = document.createElement('a');
+          link.href = proj.dashboard_url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.className = 'proj-dashboard-link';
+          link.title = 'Open Dashboard';
+          const linkText = document.createElement('span');
+          linkText.className = 'proj-dashboard-text';
+          linkText.textContent = projName;
+          link.appendChild(linkText);
+          link.appendChild(createExternalLinkIcon());
+          tdDash.appendChild(link);
+        } else {
+          const emptySpan = document.createElement('span');
+          emptySpan.className = 'proj-dashboard-empty';
+          emptySpan.textContent = '-';
+          tdDash.appendChild(emptySpan);
+        }
+        tr.appendChild(tdDash);
+
+        // 6. Local Dashboard link
+        const tdLocal = document.createElement('td');
+        if (appId) {
+          const localLink = document.createElement('a');
+          localLink.href = '/dashboard?app_id=' + encodeURIComponent(appId);
+          localLink.className = 'proj-dashboard-link';
+          localLink.textContent = t('projects.th_local_dashboard');
+          tdLocal.appendChild(localLink);
+        } else {
+          const unavail = document.createElement('span');
+          unavail.className = 'proj-dashboard-empty';
+          unavail.setAttribute('aria-label', 'Unavailable');
+          unavail.textContent = '—';
+          tdLocal.appendChild(unavail);
+        }
+        tr.appendChild(tdLocal);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function selectProjectRowByIndex(idx) {
+      selectedProjectIndex = idx;
+      document.querySelectorAll('.projects-table tbody tr').forEach(row => {
+        row.classList.toggle('selected-row', Number(row.dataset.projectIdx) === idx);
+      });
+    }
+
+    (function bindProjectsTableEvents() {
+      const tbody = document.getElementById('projectsTableBody');
+      if (!tbody) return;
+      tbody.addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('.copy-inline-btn');
+        if (copyBtn) {
+          e.stopPropagation();
+          const val = copyBtn.dataset.copyAppId;
+          if (val) copy(val);
+          return;
+        }
+        if (e.target.closest('.proj-dashboard-link')) {
+          e.stopPropagation();
+          return;
+        }
+        const row = e.target.closest('tr[data-project-idx]');
+        if (row) {
+          selectProjectRowByIndex(Number(row.dataset.projectIdx));
+        }
+      });
+    })();
+
+    const SHORTCUT_PROMPTS = [
+      {
+        id: 'stage_metrics',
+        color: 'blue',
+        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>'
+      },
+      {
+        id: 'weekly_performance',
+        color: 'purple',
+        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"></path></svg>'
+      },
+      {
+        id: 'post_iteration',
+        color: 'amber',
+        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>'
+      },
+      {
+        id: 'funnel_analysis',
+        color: 'emerald',
+        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>'
+      },
+      {
+        id: 'anomaly_diagnosis',
+        color: 'indigo',
+        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+      }
+    ];
+
+    function renderShortcuts() {
+      const container = document.getElementById('shortcutsListContainer');
+      if (!container) return;
+      let html = '';
+      SHORTCUT_PROMPTS.forEach(item => {
+        const title = t(`shortcut.${item.id}.title`);
+        const source = t(`shortcut.${item.id}.source`);
+        html += `
+          <div class="shortcut-card-row" id="shortcut-${item.id}">
+            <div class="shortcut-left-pane">
+              <div class="shortcut-icon-box ${item.color}">
+                ${item.icon}
+              </div>
+              <div class="shortcut-text-col">
+                <span class="shortcut-title" title="${escapeHTML(title)}">${escapeHTML(title)}</span>
+                <span class="shortcut-source" title="${escapeHTML(source)}">${escapeHTML(source)}</span>
+              </div>
+            </div>
+            <div class="shortcut-right-pane">
+              <button class="btn-copy-prompt" data-prompt-key="shortcut.${escapeHTML(item.id)}.prompt" onclick="copyPromptByKey(this.dataset.promptKey, this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span>${t('common.copy_prompt')}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // =========================================================================
+
+    const NODE_COORDS_X = [100, 300, 500];
+    const LINE_Y = 16;
+
+    const SCENARIO_DEFS = {
+      'cli_ready': {
+        nameKey: 'scenarios.cli_ready.name',
+        account: {
+          emailKey: 'status.email_not_logged_in',
+          statusKey: 'status.not_logged_in',
+          statusClass: 'muted'
+        },
+        steps: [
+          { nameKey: 'step.cli_install', status: 'completed', badgeKey: 'badge.completed' },
+          { nameKey: 'step.sdk_install', status: 'active', badgeKey: 'badge.pending_install' },
+          { nameKey: 'step.account_login', status: 'pending', badgeKey: 'badge.not_started' }
+        ],
+        card: {
+          type: 'info',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
+          titleKey: 'scenarios.cli_ready.title',
+          descKey: 'scenarios.cli_ready.desc'
+        },
+        collapsedKey: 'scenarios.cli_ready.collapsed'
+      },
+      'context_pending': {
+        nameKey: 'scenarios.context_pending.name',
+        account: {
+          emailKey: 'status.email_not_logged_in',
+          statusKey: 'status.not_logged_in',
+          statusClass: 'muted'
+        },
+        steps: [
+          { nameKey: 'step.cli_install', status: 'completed', badgeKey: 'badge.completed' },
+          { nameKey: 'step.sdk_install', status: 'active', badgeKey: 'badge.pending_semantics' },
+          { nameKey: 'step.account_login', status: 'pending', badgeKey: 'badge.not_started' }
+        ],
+        card: {
+          type: 'info',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
+          titleKey: 'scenarios.context_pending.title',
+          descKey: 'scenarios.context_pending.desc'
+        },
+        collapsedKey: 'scenarios.context_pending.collapsed'
+      },
+      'code_ready_auth_pending': {
+        nameKey: 'scenarios.code_ready_auth_pending.name',
+        account: {
+          emailKey: 'status.email_not_logged_in',
+          statusKey: 'status.mail_sent',
+          statusClass: 'warning'
+        },
+        steps: [
+          { nameKey: 'step.cli_install', status: 'completed', badgeKey: 'badge.completed' },
+          { nameKey: 'step.sdk_install', status: 'completed', badgeKey: 'badge.ready' },
+          { nameKey: 'step.account_login', status: 'active', badgeKey: 'badge.pending_activation' }
+        ],
+        card: {
+          type: 'warning',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>',
+          titleKey: 'scenarios.code_ready_auth_pending.title',
+          descKey: 'scenarios.code_ready_auth_pending.desc'
+        },
+        collapsedKey: 'scenarios.code_ready_auth_pending.collapsed'
+      },
+      'auth_pending': {
+        nameKey: 'scenarios.auth_pending.name',
+        account: {
+          emailKey: 'status.email_not_logged_in',
+          statusKey: 'status.mail_sent',
+          statusClass: 'warning'
+        },
+        steps: [
+          { nameKey: 'step.cli_install', status: 'completed', badgeKey: 'badge.completed' },
+          { nameKey: 'step.sdk_install', status: 'pending', badgeKey: 'badge.not_started' },
+          { nameKey: 'step.account_login', status: 'active', badgeKey: 'badge.pending_activation' }
+        ],
+        card: {
+          type: 'warning',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>',
+          titleKey: 'scenarios.auth_pending.title',
+          descKey: 'scenarios.auth_pending.desc'
+        },
+        collapsedKey: 'scenarios.auth_pending.collapsed'
+      },
+      'sdk_pending': {
+        nameKey: 'scenarios.sdk_pending.name',
+        account: {
+          emailKey: 'status.email_not_logged_in',
+          statusKey: 'status.logged_in',
+          statusClass: 'success'
+        },
+        steps: [
+          { nameKey: 'step.cli_install', status: 'completed', badgeKey: 'badge.completed' },
+          { nameKey: 'step.sdk_install', status: 'active', badgeKey: 'badge.pending_install' },
+          { nameKey: 'step.account_login', status: 'completed', badgeKey: 'badge.completed' }
+        ],
+        card: {
+          type: 'info',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
+          titleKey: 'scenarios.sdk_pending.title',
+          descKey: 'scenarios.sdk_pending.desc'
+        },
+        collapsedKey: 'scenarios.sdk_pending.collapsed'
+      },
+      'all_completed': {
+        nameKey: 'scenarios.all_completed.name',
+        account: {
+          emailKey: 'status.email_not_logged_in',
+          statusKey: 'status.logged_in',
+          statusClass: 'success'
+        },
+        steps: [
+          { nameKey: 'step.cli_install', status: 'completed', badgeKey: 'badge.completed' },
+          { nameKey: 'step.sdk_install', status: 'completed', badgeKey: 'badge.ready' },
+          { nameKey: 'step.account_login', status: 'completed', badgeKey: 'badge.completed' }
+        ],
+        card: {
+          type: 'success',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+          titleKey: 'scenarios.all_completed.title',
+          descKey: 'scenarios.all_completed.desc'
+        },
+        collapsedKey: 'scenarios.all_completed.collapsed'
+      }
+    };
+
+    let currentScenarioKey = 'cli_ready';
+    let lastCustomAccount = null;
+    let isPipelineCollapsed = false;
+
+    function togglePipelineCollapse(e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      isPipelineCollapsed = !isPipelineCollapsed;
+      const card = document.getElementById('pipelineCard');
+      const btn = document.getElementById('btnCollapseToggle');
+      const text = document.getElementById('collapseToggleText');
+
+      if (card) card.classList.toggle('collapsed', isPipelineCollapsed);
+      if (btn) {
+        btn.classList.toggle('collapsed', isPipelineCollapsed);
+        btn.title = isPipelineCollapsed ? t('pipeline.expand_title') : t('pipeline.collapse_title');
+      }
+      if (text) text.textContent = isPipelineCollapsed ? t('pipeline.expand') : t('pipeline.collapse');
+    }
+
+    function handleCardHeaderClick(e) {
+      if (isPipelineCollapsed && (!e.target.closest('#btnCollapseToggle'))) {
+        togglePipelineCollapse(e);
+      }
+    }
+
+    document.addEventListener('click', () => {
+      closeLangMenu();
+    });
+
+    function renderPipeline(key, customAccount) {
+      if (key) currentScenarioKey = key;
+      if (customAccount !== undefined) lastCustomAccount = customAccount;
+
+      const scenario = SCENARIO_DEFS[currentScenarioKey] || SCENARIO_DEFS['context_pending'];
+      const svgContent = document.getElementById('pipelineSvgContent');
+      const stepsGrid = document.getElementById('pipelineStepsGrid');
+      const statusPane = document.getElementById('pipelineStatusPane');
+      const statusPaneIcon = document.getElementById('statusPaneIcon');
+      const statusPaneTitle = document.getElementById('statusPaneTitle');
+      const statusPaneDesc = document.getElementById('statusPaneDesc');
+      const statusIndicatorText = document.getElementById('statusIndicatorText');
+      const collapsedText = document.getElementById('collapsedStatusText');
+
+      if (collapsedText) {
+        collapsedText.textContent = t(scenario.collapsedKey);
+      }
+
+      const emailEl = document.getElementById('navEmailText');
+      const statusTagEl = document.getElementById('accountStatusTag');
+      const badgeDotEl = document.querySelector('.account-badge-dot');
+
+      let emailText = '';
+      let statusText = '';
+      let statusClass = 'success';
+
+      if (lastCustomAccount) {
+        const rawEmail = (lastCustomAccount.email || '').trim();
+        const isNotLoggedInEmail = !rawEmail || rawEmail === 'Not signed in';
+        emailText = isNotLoggedInEmail ? t('status.email_not_logged_in') : rawEmail;
+        statusClass = lastCustomAccount.statusClass || 'success';
+
+        const st = (lastCustomAccount.status || '').trim();
+        if (st === 'mail_sent' || st === 'pending_activation') {
+          statusText = t('status.mail_sent');
+          statusClass = 'warning';
+        } else if (st === 'logged_in' || st === 'bound') {
+          if (isNotLoggedInEmail) {
+            statusText = t('status.not_logged_in');
+            statusClass = 'muted';
+          } else {
+            statusText = t('status.logged_in');
+            statusClass = 'success';
+          }
+        } else if (st === 'expired') {
+          statusText = t('status.expired');
+          statusClass = 'danger';
+        } else if (st === 'not_logged_in') {
+          statusText = t('status.not_logged_in');
+          statusClass = 'muted';
+        } else {
+          statusText = t(`status.${st}`) || st;
+        }
+      } else {
+        const acc = scenario.account || {};
+        emailText = acc.emailKey ? t(acc.emailKey) : (acc.email || t('status.email_not_logged_in'));
+        const stKey = acc.statusKey || '';
+        statusText = stKey ? t(stKey) : (acc.status || t('status.not_logged_in'));
+        statusClass = acc.statusClass || 'muted';
+      }
+
+      const isMutedEmail = emailText === t('status.email_not_logged_in');
+
+      if (emailEl) {
+        emailEl.textContent = emailText;
+        emailEl.style.color = (statusClass === 'muted' || isMutedEmail) ? 'var(--muted)' : '';
+      }
+      if (statusTagEl) {
+        statusTagEl.textContent = statusText;
+        statusTagEl.className = 'account-status-tag ' + statusClass;
+      }
+      if (badgeDotEl) {
+        badgeDotEl.className = 'account-badge-dot ' + statusClass;
+      }
+
+      const cardEmailEl = document.getElementById('accountCardEmail');
+      const cardStatusEl = document.getElementById('accountCardStatusPill');
+      if (cardEmailEl) {
+        cardEmailEl.textContent = emailText;
+        cardEmailEl.style.color = (statusClass === 'muted' || isMutedEmail) ? 'var(--muted)' : '';
+      }
+      if (cardStatusEl) {
+        if (isMutedEmail || statusClass === 'muted' || statusText === t('status.not_logged_in')) {
+          cardStatusEl.style.display = 'none';
+        } else {
+          cardStatusEl.style.display = 'inline-flex';
+          cardStatusEl.className = 'status-pill ' + statusClass;
+          cardStatusEl.innerHTML = `<span>${escapeHTML(statusText)}</span>`;
+        }
+      }
+
+      let svgHtml = '';
+
+      const startX = NODE_COORDS_X[0];
+      const endX = NODE_COORDS_X[NODE_COORDS_X.length - 1];
+      svgHtml += `<line x1="${startX}" y1="${LINE_Y}" x2="${endX}" y2="${LINE_Y}" stroke="var(--border)" stroke-width="2" stroke-dasharray="6,4" stroke-linecap="round"/>`;
+
+      for (let i = 0; i < scenario.steps.length - 1; i++) {
+        const cur = scenario.steps[i];
+        const next = scenario.steps[i + 1];
+        const x1 = NODE_COORDS_X[i];
+        const x2 = NODE_COORDS_X[i + 1];
+        const midX = (x1 + x2) / 2;
+
+        if (cur.status === 'completed' && next.status === 'completed') {
+          svgHtml += `<line x1="${x1}" y1="${LINE_Y}" x2="${x2}" y2="${LINE_Y}" stroke="var(--success)" stroke-width="2.8" stroke-linecap="round"/>`;
+        } else if (cur.status === 'completed' && next.status === 'active') {
+          svgHtml += `<line x1="${x1}" y1="${LINE_Y}" x2="${midX}" y2="${LINE_Y}" stroke="var(--success)" stroke-width="2.8" stroke-linecap="round"/>`;
+        } else if (cur.status === 'active' && next.status === 'completed') {
+          svgHtml += `<line x1="${midX}" y1="${LINE_Y}" x2="${x2}" y2="${LINE_Y}" stroke="var(--success)" stroke-width="2.8" stroke-linecap="round"/>`;
+        }
+      }
+
+      scenario.steps.forEach((step, idx) => {
+        const x = NODE_COORDS_X[idx];
+        if (step.status === 'completed') {
+          svgHtml += `
+            <g class="chart-node completed" transform="translate(${x}, ${LINE_Y})">
+              <circle r="8.5" fill="var(--card)" stroke="var(--success)" stroke-width="2" />
+              <circle r="5.5" fill="var(--success)" />
+              <path d="M-2.5 -0.5 L-0.5 1.8 L3 -2" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          `;
+        } else if (step.status === 'active') {
+          const activeColor = '#f59e0b';
+          svgHtml += `
+            <g class="chart-node active" transform="translate(${x}, ${LINE_Y})">
+              <circle class="pulse-ring-circle" r="5.5" fill="none" stroke="${activeColor}" stroke-width="2" />
+              <circle r="8.5" fill="var(--card)" stroke="${activeColor}" stroke-width="2.5" />
+              <circle r="4" fill="${activeColor}" />
+            </g>
+          `;
+        } else {
+          svgHtml += `
+            <g class="chart-node pending" transform="translate(${x}, ${LINE_Y})">
+              <circle r="6" fill="var(--card)" stroke="var(--border)" stroke-width="1.8" />
+              <circle r="2.2" fill="var(--muted-light)" opacity="0.6"/>
+            </g>
+          `;
+        }
+      });
+
+      if (svgContent) svgContent.innerHTML = svgHtml;
+
+      let gridHtml = '';
+      scenario.steps.forEach(step => {
+        const name = t(step.nameKey);
+        const badge = t(step.badgeKey);
+        gridHtml += `
+          <div class="pipeline-step-col ${step.status}">
+            <span class="step-col-title">${name}</span>
+            <span class="step-col-pill ${step.status}">${badge}</span>
+          </div>
+        `;
+      });
+      if (stepsGrid) stepsGrid.innerHTML = gridHtml;
+
+      const ac = scenario.card;
+      if (statusPane) {
+        statusPane.className = `pipeline-status-pane ${ac.type}`;
+      }
+      if (statusPaneIcon) {
+        statusPaneIcon.innerHTML = ac.icon;
+      }
+      if (statusPaneTitle) {
+        statusPaneTitle.textContent = t(ac.titleKey);
+      }
+      if (statusPaneDesc) {
+        statusPaneDesc.innerHTML = t(ac.descKey);
+      }
+      if (statusIndicatorText) {
+        statusIndicatorText.textContent = t(scenario.collapsedKey);
+      }
+    }
+
+    function showOfflineBanner(detail) {
+      const banner = document.getElementById('offlineStatusBanner');
+      if (!banner) return;
+      const baseMsg = 'Local CLI service is offline or unreachable; real environment status cannot be probed. Run loopie manual to start the local service.';
+      banner.textContent = detail ? `${baseMsg} (${detail})` : baseMsg;
+      banner.style.display = 'flex';
+    }
+
+    function hideOfflineBanner() {
+      const banner = document.getElementById('offlineStatusBanner');
+      if (banner) {
+        banner.style.display = 'none';
+        banner.textContent = '';
+      }
+    }
+
+    function renderOfflineDisconnectedState(detail) {
+      showOfflineBanner(detail);
+      currentInitSteps = DEFAULT_INIT_STEPS;
+      currentManagedFiles = [];
+      currentProjects = [];
+      lastCustomAccount = { email: '', status: 'not_logged_in', statusClass: 'muted' };
+      renderInitSteps(DEFAULT_INIT_STEPS);
+      renderManagedFiles([]);
+      renderProjectsTable([]);
+      renderPipeline('cli_ready', lastCustomAccount);
+    }
+
+    currentLang = getInitialLanguage();
+    applyLanguage(currentLang);
+    initTheme();
+    renderInitSteps(currentInitSteps);
+    renderManagedFiles(currentManagedFiles);
+    renderProjectsTable(currentProjects);
+    renderShortcuts();
+    if (currentLang !== 'en') {
+      loadLocale(currentLang).then(() => applyLanguage(currentLang));
+    }
+
+    if (window.location.protocol.startsWith('http')) {
+      let lastScenario = null;
+      let lastEmail = null;
+      let lastStatus = null;
+
+      async function syncStatusFromCLI() {
+        try {
+          const res = await fetch('/api/status', { cache: 'no-store' });
+          if (!res.ok) {
+            renderOfflineDisconnectedState('HTTP ' + res.status);
+            return;
+          }
+          const data = await res.json();
+          if (!data || typeof data !== 'object') {
+            renderOfflineDisconnectedState('Invalid JSON');
+            return;
+          }
+          hideOfflineBanner();
+
+          if (data.init_steps) {
+            const changed = !areInitStepsEqual(currentInitSteps, data.init_steps);
+            if (changed) {
+              currentInitSteps = data.init_steps;
+              renderInitSteps(data.init_steps);
+            }
+          }
+
+          if (data.managed_files) {
+            const filesChanged = !areManagedFilesEqual(currentManagedFiles, data.managed_files);
+            if (filesChanged) {
+              currentManagedFiles = data.managed_files;
+              renderManagedFiles(data.managed_files);
+            }
+          }
+
+          if (data.updated_at) {
+            currentUpdatedAt = data.updated_at;
+            const projTimeEl = document.getElementById('projectListUpdateTime');
+            if (projTimeEl) projTimeEl.textContent = t('common.updated_at') + ' ' + data.updated_at;
+          }
+
+          if (data.projects && Array.isArray(data.projects)) {
+            const projectsChanged = !areProjectsEqual(currentProjects, data.projects);
+            if (projectsChanged) {
+              currentProjects = data.projects;
+              renderProjectsTable(data.projects);
+            }
+          } else if (data.project) {
+            const singleProjList = [data.project];
+            const projectsChanged = !areProjectsEqual(currentProjects, singleProjList);
+            if (projectsChanged) {
+              currentProjects = singleProjList;
+              renderProjectsTable(singleProjList);
+            }
+          }
+
+          if (data.scenario) {
+            const acc = data.account;
+            const isFirstSync = (lastScenario === null);
+            const scenarioChanged = data.scenario !== currentScenarioKey;
+            const curEmail = (acc && acc.email) ? acc.email : '';
+            const curStatus = (acc && acc.status) ? acc.status : '';
+            const emailChanged = curEmail !== lastEmail;
+            const statusChanged = curStatus !== lastStatus;
+
+            if (isFirstSync || scenarioChanged || emailChanged || statusChanged) {
+              lastScenario = data.scenario;
+              currentScenarioKey = data.scenario;
+              lastCustomAccount = acc;
+              lastEmail = curEmail;
+              lastStatus = curStatus;
+              renderPipeline(data.scenario, acc);
+            }
+          }
+        } catch (err) {
+          lastScenario = null;
+          renderOfflineDisconnectedState(err && err.message ? err.message : 'Connection failed');
+        }
+      }
+
+      window.syncStatusFromCLI = syncStatusFromCLI;
+      syncStatusFromCLI();
+      setInterval(syncStatusFromCLI, 1500);
+    } else {
+      renderOfflineDisconnectedState('Offline file mode');
+    }
+  </script>
+</body>
+</html>
